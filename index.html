@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>BLOX FUNKIN' - ロブロックス×FNF リズムバトル</title>
- <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <style>
   * {
     box-sizing: border-box;
@@ -529,7 +529,9 @@
     top: 10px;
     right: 12px;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
     z-index: 15;
   }
 
@@ -538,14 +540,15 @@
     color: #fff;
     border: 2px solid rgba(255,255,255,0.35);
     border-radius: 10px;
-    padding: 6px 11px;
-    font-size: 12px;
+    padding: 6px 10px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     transition: background 0.12s, transform 0.1s;
+    white-space: nowrap;
   }
 
   .icon-btn:hover { background: rgba(45, 50, 95, 0.9); }
@@ -659,6 +662,8 @@
   <!-- In-Game Top Buttons -->
   <div id="hudControls">
     <button id="speedBtn" class="icon-btn" style="display:none; border-color:#ffd60a; color:#ffd60a;" title="練習スピード切り替え">1.0x</button>
+    <button id="laneModeBtn" class="icon-btn" style="border-color:#00f0ff; color:#00f0ff;" title="1人分（自分のみ）/ 2人分（相手あり）を切り替え">👥 2人分</button>
+    <button id="qualityBtn" class="icon-btn" title="自動画質調整 / 手動切り替え">⚙ AUTO: HIGH</button>
     <button id="scrollToggleBtn" class="icon-btn" title="スクロール方向を切り替え">↓ DOWN</button>
     <button id="muteBtn" class="icon-btn" title="サウンドON/OFF">🔊 ON</button>
     <button id="pauseBtn" class="icon-btn" style="display:none;" title="一時停止">⏸</button>
@@ -1143,7 +1148,27 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
-  let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+  // ★ 1人分 / 2人分 レーン選択状態（localStorageで保存）
+  let laneMode = 'double'; // 'single' | 'double'
+  try {
+    const savedLaneMode = localStorage.getItem('blox_funkin_lane_mode');
+    if (savedLaneMode === 'single' || savedLaneMode === 'double') {
+      laneMode = savedLaneMode;
+    } else if (window.innerWidth < 540) {
+      laneMode = 'single';
+    }
+  } catch {}
+
+  // ★ 自動クオリティ調整状態（0: LOW, 1: MID, 2: HIGH）
+  let qualityMode = 'auto'; // 'auto' | 'manual'
+  let qualityLevel = 2; // 0: LOW, 1: MID, 2: HIGH
+  let fpsAvg = 60;
+  let fpsCheckTimer = 0;
+  let fpsFrameCount = 0;
+  const QUALITY_LABELS = ['LOW', 'MID', 'HIGH'];
+  const QUALITY_DPR_CAP = [0.75, 1.0, Math.min(2, window.devicePixelRatio || 1)];
+
+  let dpr = QUALITY_DPR_CAP[qualityLevel];
   let W = window.innerWidth;
   let H = window.innerHeight;
 
@@ -1245,6 +1270,30 @@
       return prev;
     } catch {
       return { score: sc, rank };
+    }
+  }
+
+  function updateLaneModeBtn() {
+    const btn = document.getElementById('laneModeBtn');
+    if (!btn) return;
+    btn.textContent = laneMode === 'single' ? '👤 1人分' : '👥 2人分';
+  }
+
+  function updateQualityBtn() {
+    const btn = document.getElementById('qualityBtn');
+    if (!btn) return;
+    const prefix = qualityMode === 'auto' ? 'AUTO: ' : '';
+    btn.textContent = `⚙ ${prefix}${QUALITY_LABELS[qualityLevel]}`;
+  }
+
+  function applyQualityLevel(newLevel, silent = false) {
+    const clamped = Math.max(0, Math.min(2, newLevel));
+    if (clamped === qualityLevel && !silent) return;
+    qualityLevel = clamped;
+    resize();
+    updateQualityBtn();
+    if (!silent) {
+      showToast(`画質調整: ${QUALITY_LABELS[qualityLevel]}${qualityMode === 'auto' ? ' (自動)' : ''}`);
     }
   }
 
@@ -1714,6 +1763,8 @@
     totalPausedTime = 0;
     currentSongTime = 0;
     lastCountdownBeep = -1;
+    fpsCheckTimer = 0;
+    fpsFrameCount = 0;
     gameState = 'countdown';
     songStartAudioTime = audioCtx.currentTime + 2.1;
     updateOverlayVisibility();
@@ -1810,7 +1861,9 @@
 
   // ==================== INPUT HANDLING ====================
   function spawnParticles(x, y, color, count = 10) {
-    for (let i = 0; i < count; i++) {
+    const qScale = qualityLevel === 0 ? 0.35 : (qualityLevel === 1 ? 0.65 : 1.0);
+    const actualCount = Math.max(2, Math.round(count * qScale));
+    for (let i = 0; i < actualCount; i++) {
       const a = Math.random() * Math.PI * 2;
       const spd = 80 + Math.random() * 190;
       particles.push({
@@ -2040,6 +2093,29 @@
     if (masterGain) masterGain.gain.value = muted ? 0 : 0.65;
     e.currentTarget.textContent = muted ? '🔇 OFF' : '🔊 ON';
   });
+  document.getElementById('laneModeBtn').addEventListener('click', () => {
+    laneMode = laneMode === 'single' ? 'double' : 'single';
+    try {
+      localStorage.setItem('blox_funkin_lane_mode', laneMode);
+    } catch {}
+    updateLaneModeBtn();
+    showToast(laneMode === 'single' ? '👤 1人分（自分のみ中央に大きく表示）' : '👥 2人分（相手＋自分のレーンを表示）');
+  });
+  document.getElementById('qualityBtn').addEventListener('click', () => {
+    if (qualityMode === 'auto') {
+      qualityMode = 'manual';
+      applyQualityLevel(2, true);
+    } else if (qualityLevel === 2) {
+      applyQualityLevel(1, true);
+    } else if (qualityLevel === 1) {
+      applyQualityLevel(0, true);
+    } else {
+      qualityMode = 'auto';
+      applyQualityLevel(2, true);
+    }
+    updateQualityBtn();
+    showToast(qualityMode === 'auto' ? '画質: AUTO（重さに応じて自動調整）' : `画質: ${QUALITY_LABELS[qualityLevel]}（固定）`);
+  });
   document.getElementById('openLabBtn').addEventListener('click', () => {
     ensureAudio();
     gameState = 'lab';
@@ -2085,32 +2161,32 @@
 
   // ==================== LAYOUT ====================
   function resize() {
-    dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    dpr = QUALITY_DPR_CAP[qualityLevel];
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resize);
 
   function getLayout() {
-    const compact = W < 540;
-    const arrowSize = compact
-      ? Math.max(44, Math.min(64, (W - 32) / 4.2))
-      : Math.max(50, Math.min(72, W * 0.068));
+    const single = (laneMode === 'single');
+    const arrowSize = single
+      ? Math.max(48, Math.min(82, (W - 32) / 4.4))
+      : Math.max(46, Math.min(72, W * 0.068));
     const arrowGap = arrowSize * 1.18;
     const padSpace = 24;
     const receptorY = downscroll ? (H - padSpace - arrowSize * 0.62) : Math.max(76, H * 0.15);
     const totalLaneW = arrowGap * 3;
     const edgeMargin = Math.max(18, W * 0.035) + arrowSize * 0.58;
-    const playerLaneX = compact
+    const playerLaneX = single
       ? (W - totalLaneW) / 2
       : (W - edgeMargin - totalLaneW);
-    const oppLaneX = compact
+    const oppLaneX = single
       ? -9999
       : edgeMargin;
-    return { compact, arrowSize, arrowGap, receptorY, playerLaneX, oppLaneX };
+    return { single, arrowSize, arrowGap, receptorY, playerLaneX, oppLaneX };
   }
 
   // ==================== DRAWING HELPERS ====================
@@ -2280,7 +2356,8 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    for (let i = 0; i < 6; i++) {
+    const floatCount = qualityLevel === 0 ? 2 : (qualityLevel === 1 ? 4 : 6);
+    for (let i = 0; i < floatCount; i++) {
       const bx = ((i * 230 + t * (10 + i * 3)) % (W + 180)) - 90;
       const by = H * (0.14 + (i % 3) * 0.08) + Math.sin(t * 1.2 + i) * 10;
       const bw = 54 + (i % 2) * 26;
@@ -2293,8 +2370,8 @@
     }
 
     const horizonY = H * 0.54;
-    const cols = 12;
-    const rows = 5;
+    const cols = qualityLevel === 0 ? 8 : 12;
+    const rows = qualityLevel === 0 ? 3 : 5;
     for (let r = 0; r < rows; r++) {
       const y0 = horizonY + (H - horizonY) * (r / rows);
       const y1 = horizonY + (H - horizonY) * ((r + 1) / rows);
@@ -2319,10 +2396,10 @@
     ctx.fillStyle = theme.accent;
     ctx.fillRect(0, horizonY - 2, W, 4);
 
-    if (currentSong.glitch && currentSong.glitch > 0) {
+    if (currentSong.glitch && currentSong.glitch > 0 && qualityLevel > 0) {
       const g = currentSong.glitch;
       const isSpecial = currentSong.id === 'special_finale';
-      if (beatPulse > 0.42) {
+      if (beatPulse > 0.42 && qualityLevel === 2) {
         ctx.save();
         ctx.globalAlpha = (beatPulse - 0.42) * (isSpecial ? 0.34 : 0.28) * Math.min(1.5, g);
         ctx.fillStyle = isSpecial
@@ -2332,7 +2409,8 @@
         ctx.restore();
       }
       ctx.save();
-      const bars = isSpecial ? 9 : (currentSong.glitch >= 1 ? 6 : 3);
+      const baseBars = isSpecial ? 9 : (currentSong.glitch >= 1 ? 6 : 3);
+      const bars = qualityLevel === 1 ? Math.ceil(baseBars / 2) : baseBars;
       for (let i = 0; i < bars; i++) {
         const gy = (Math.sin(t * (9 + i * 3) + i * 2.1) * 0.5 + 0.5) * H;
         const gh = 2 + (i % 3) * 3;
@@ -2457,11 +2535,11 @@
 
   function drawNotesAndReceptors() {
     const layout = getLayout();
-    const { arrowSize, arrowGap, receptorY, playerLaneX, oppLaneX, compact } = layout;
+    const { arrowSize, arrowGap, receptorY, playerLaneX, oppLaneX, single } = layout;
     const speed = currentSong.scrollSpeed * (practiceMode ? Math.max(0.65, practiceSpeed) : 1.0);
     const dirSign = downscroll ? -1 : 1;
 
-    if (!compact) {
+    if (!single) {
       const lx = oppLaneX - arrowSize * 0.65;
       const lw = arrowGap * 3 + arrowSize * 1.3;
       ctx.fillStyle = 'rgba(8, 10, 26, 0.36)';
@@ -2478,7 +2556,7 @@
     }
 
     for (let d = 0; d < 4; d++) {
-      if (!compact) {
+      if (!single) {
         const ox = oppLaneX + d * arrowGap;
         const oflash = oppReceptorFlash[d];
         drawArrow(
@@ -2502,7 +2580,7 @@
     }
 
     for (const n of notes) {
-      if (n.lane === 'opp' && compact) continue;
+      if (n.lane === 'opp' && single) continue;
       if (n.hit && !n.holdActive) continue;
       if (n.missed && n.sustain <= 0.05) continue;
 
@@ -2693,8 +2771,28 @@
   let lastFrameTime = performance.now();
 
   function tick(now) {
-    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    const rawDt = Math.max(0.001, (now - lastFrameTime) / 1000);
+    const dt = Math.min(0.05, rawDt);
     lastFrameTime = now;
+
+    // ★ 自動クオリティ調整（重い時は下げて、軽い時は上げる）
+    if (gameState === 'playing' && qualityMode === 'auto') {
+      fpsFrameCount++;
+      fpsCheckTimer += rawDt;
+      if (fpsCheckTimer >= 2.0) {
+        fpsAvg = fpsFrameCount / fpsCheckTimer;
+        fpsFrameCount = 0;
+        fpsCheckTimer = 0;
+        if (fpsAvg < 44 && qualityLevel > 0) {
+          applyQualityLevel(qualityLevel - 1, false);
+        } else if (fpsAvg >= 57 && qualityLevel < 2) {
+          applyQualityLevel(qualityLevel + 1, false);
+        }
+      }
+    } else {
+      fpsFrameCount = 0;
+      fpsCheckTimer = 0;
+    }
 
     beatPulse = Math.max(0, beatPulse - dt * 4.2);
     if (dodgeTimer > 0) dodgeTimer = Math.max(0, dodgeTimer - dt);
@@ -2832,6 +2930,8 @@
 
   // ==================== INIT ====================
   window.addEventListener('load', () => {
+    updateLaneModeBtn();
+    updateQualityBtn();
     resize();
     renderSongGrid();
     updateOverlayVisibility();
