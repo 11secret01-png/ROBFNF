@@ -659,11 +659,11 @@
   <div id="toastMsg" role="status" aria-live="polite"></div>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- In-Game Top Buttons -->
+  <!-- In-Game Top Controls -->
   <div id="hudControls">
     <button id="speedBtn" class="icon-btn" style="display:none; border-color:#ffd60a; color:#ffd60a;" title="練習スピード切り替え">1.0x</button>
     <button id="laneModeBtn" class="icon-btn" style="border-color:#00f0ff; color:#00f0ff;" title="1人分（自分のみ）/ 2人分（相手あり）を切り替え">👥 2人分</button>
-    <button id="qualityBtn" class="icon-btn" title="自動画質調整 / 手動切り替え">⚙ AUTO: HIGH</button>
+    <button id="qualityBtn" class="icon-btn" title="自動画質調整 / 手動切り替え（ULTRA / LOW / MID / HIGH）">⚙ AUTO: HIGH</button>
     <button id="scrollToggleBtn" class="icon-btn" title="スクロール方向を切り替え">↓ DOWN</button>
     <button id="muteBtn" class="icon-btn" title="サウンドON/OFF">🔊 ON</button>
     <button id="pauseBtn" class="icon-btn" style="display:none;" title="一時停止">⏸</button>
@@ -1093,7 +1093,7 @@
         [[0,0,0],[0,3,0],[0.25,1,0],[0.5,2,0,1],[0.75,3,0],[1,0,0],[1,2,0],[1.5,1,0],[1.5,3,0],[2,0,0,1],[2.25,1,0],[2.5,2,0],[2.75,3,0],[3,0,0],[3,3,0],[3.5,2,0]],
         [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,3,0,1],[1.25,1,0],[1.5,2,0],[1.75,0,0],[2,1,0],[2,3,0],[2.5,0,0],[2.5,2,0],[3,1,0,1],[3.25,2,0],[3.5,3,0]],
         [[0,0,0],[0,2,0],[0.25,3,0],[0.5,1,0],[0.75,2,0,1],[1,0,0],[1,3,0],[1.5,1,0],[1.75,2,0],[2,3,0],[2.25,2,0],[2.5,1,0,1],[2.75,0,0],[3,0,0],[3,2,0],[3.5,3,0]],
-        [[0,1,0],[0,3,0],[0.25,0,0],[0.5,2,0],[0.75,3,0],[1,0,0,1],[1,2,0],[1.5,1,0],[1.5,3,0],[2,0,0],[2.25,2,0],[2.5,1,0],[2.75,3,0,1],[3,0,0],[3,3,0],[3.5,2,0]]
+        [[0,1,0],[0,3,0],[0.25,0,0],[0.5,2,0],[0.75,3,0],[1,0,0,1],[1.25,2,0],[1.5,1,0],[1.5,3,0],[2,0,0],[2.25,2,0],[2.5,1,0],[2.75,3,0,1],[3,0,0],[3,3,0],[3.5,2,0]]
       ]
     },
     {
@@ -1159,14 +1159,14 @@
     }
   } catch {}
 
-  // ★ 自動クオリティ調整状態（0: LOW, 1: MID, 2: HIGH）
+  // ★ 自動クオリティ調整状態（0: ULTRA LOW, 1: LOW, 2: MID, 3: HIGH）
   let qualityMode = 'auto'; // 'auto' | 'manual'
-  let qualityLevel = 2; // 0: LOW, 1: MID, 2: HIGH
+  let qualityLevel = 3; // 0: ULTRA, 1: LOW, 2: MID, 3: HIGH
   let fpsAvg = 60;
   let fpsCheckTimer = 0;
   let fpsFrameCount = 0;
-  const QUALITY_LABELS = ['LOW', 'MID', 'HIGH'];
-  const QUALITY_DPR_CAP = [0.75, 1.0, Math.min(2, window.devicePixelRatio || 1)];
+  const QUALITY_LABELS = ['ULTRA', 'LOW', 'MID', 'HIGH'];
+  const QUALITY_DPR_CAP = [0.55, 0.75, 1.0, Math.min(2, window.devicePixelRatio || 1)];
 
   let dpr = QUALITY_DPR_CAP[qualityLevel];
   let W = window.innerWidth;
@@ -1216,15 +1216,17 @@
   let receptorFlash = [0, 0, 0, 0];
   let oppReceptorFlash = [0, 0, 0, 0];
   let particles = [];
-  let saws = []; // { warnTime, fireTime, hitTime, endTime, resolved, dodged, warnBeeped, angle, isDouble, doubleIndex }
+  let saws = [];
   let dodgeTimer = 0;
   let dodgeCooldown = 0;
   let screenShake = 0;
-  let gaugePushFlash = 0; // 相手のゲージ押し視覚フラッシュ
+  let gaugePushFlash = 0;
 
-  // Audio scheduler
+  // Audio scheduler & cached noise buffers (ULTRA LOW optimization)
   let audioCtx = null;
   let masterGain = null;
+  let cachedSnareBuffer = null;
+  let cachedHatBuffer = null;
   let nextScheduledStep = 0;
   let stepDuration = 0;
   let rafId = null;
@@ -1287,7 +1289,7 @@
   }
 
   function applyQualityLevel(newLevel, silent = false) {
-    const clamped = Math.max(0, Math.min(2, newLevel));
+    const clamped = Math.max(0, Math.min(3, newLevel));
     if (clamped === qualityLevel && !silent) return;
     qualityLevel = clamped;
     resize();
@@ -1305,6 +1307,17 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = muted ? 0 : 0.65;
       masterGain.connect(audioCtx.destination);
+
+      // ★ ノイズバッファを最初に1回だけ生成して使い回す（大幅軽量化）
+      const snareLen = Math.floor(audioCtx.sampleRate * 0.12);
+      cachedSnareBuffer = audioCtx.createBuffer(1, snareLen, audioCtx.sampleRate);
+      const snareData = cachedSnareBuffer.getChannelData(0);
+      for (let i = 0; i < snareLen; i++) snareData[i] = Math.random() * 2 - 1;
+
+      const hatLen = Math.floor(audioCtx.sampleRate * 0.04);
+      cachedHatBuffer = audioCtx.createBuffer(1, hatLen, audioCtx.sampleRate);
+      const hatData = cachedHatBuffer.getChannelData(0);
+      for (let i = 0; i < hatLen; i++) hatData[i] = Math.random() * 2 - 1;
     }
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
@@ -1329,13 +1342,9 @@
   }
 
   function playSnare(t) {
-    if (!audioCtx || muted) return;
-    const bufferSize = audioCtx.sampleRate * 0.12;
-    const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    if (!audioCtx || muted || !cachedSnareBuffer) return;
     const noise = audioCtx.createBufferSource();
-    noise.buffer = buf;
+    noise.buffer = cachedSnareBuffer;
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'highpass';
     filter.frequency.value = 1200;
@@ -1357,13 +1366,9 @@
   }
 
   function playHat(t, accent = false) {
-    if (!audioCtx || muted) return;
-    const bufferSize = audioCtx.sampleRate * 0.04;
-    const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    if (!audioCtx || muted || !cachedHatBuffer) return;
     const src = audioCtx.createBufferSource();
-    src.buffer = buf;
+    src.buffer = cachedHatBuffer;
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'highpass';
     filter.frequency.value = 6500;
@@ -1589,7 +1594,6 @@
       }
     }
 
-    // 丸鋸生成（通常丸鋸 ＋ 2回攻撃ダブル丸鋸！）
     saws = [];
     if (song.hasSaws) {
       let sawCount = 0;
@@ -1600,7 +1604,6 @@
           const makeDouble = Boolean(song.hasDoubleSaws && sawCount % 2 === 0);
 
           if (makeDouble) {
-            // 1発目（ダブル予告）
             saws.push({
               warnTime: hitT - 0.78,
               fireTime: hitT - 0.34,
@@ -1613,7 +1616,6 @@
               isDouble: true,
               doubleIndex: 1
             });
-            // 2発目（約0.52秒後に連続飛来！）
             const hitT2 = hitT + 0.52;
             saws.push({
               warnTime: hitT + 0.08,
@@ -1622,13 +1624,12 @@
               endTime: hitT2 + 0.36,
               resolved: false,
               dodged: false,
-              warnBeeped: true, // 1発目でダブル警告音済み
+              warnBeeped: true,
               angle: 0,
               isDouble: true,
               doubleIndex: 2
             });
           } else {
-            // 通常の1回攻撃丸鋸
             saws.push({
               warnTime: hitT - 0.72,
               fireTime: hitT - 0.34,
@@ -1655,7 +1656,6 @@
     grid.innerHTML = '';
     SONGS.forEach((song, idx) => {
       const unlocked = isSongUnlocked(song);
-      // ★ specialOnly の曲は未解放の間、曲選択画面に完全非表示！
       if (song.specialOnly && !unlocked) return;
 
       const best = loadBest(song.id);
@@ -1861,7 +1861,9 @@
 
   // ==================== INPUT HANDLING ====================
   function spawnParticles(x, y, color, count = 10) {
-    const qScale = qualityLevel === 0 ? 0.35 : (qualityLevel === 1 ? 0.65 : 1.0);
+    // ★ ULTRA LOW ではパーティクルを完全に省略
+    if (qualityLevel === 0) return;
+    const qScale = qualityLevel === 1 ? 0.35 : (qualityLevel === 2 ? 0.65 : 1.0);
     const actualCount = Math.max(2, Math.round(count * qScale));
     for (let i = 0; i < actualCount; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -1914,7 +1916,7 @@
         counts.miss++;
         if (!practiceMode) health = Math.max(0, health - 0.24);
         bfPose = { dir, timer: 0.4, miss: true };
-        screenShake = 16;
+        screenShake = qualityLevel === 0 ? 0 : 16;
         showJudgment('DANGER!!', '#ff1e1e');
         spawnParticles(rx, ry, '#ff0000', 20);
         playSfx('danger');
@@ -2034,7 +2036,7 @@
   function triggerDodge() {
     if (gameState !== 'playing' || dodgeCooldown > 0) return;
     dodgeTimer = 0.42;
-    dodgeCooldown = 0.28; // ★ ダブル丸鋸を気持ちよく2連続回避できるように調整！
+    dodgeCooldown = 0.28;
     playSfx('dodge');
   }
   canvas.addEventListener('pointerdown', (e) => {
@@ -2104,6 +2106,8 @@
   document.getElementById('qualityBtn').addEventListener('click', () => {
     if (qualityMode === 'auto') {
       qualityMode = 'manual';
+      applyQualityLevel(3, true);
+    } else if (qualityLevel === 3) {
       applyQualityLevel(2, true);
     } else if (qualityLevel === 2) {
       applyQualityLevel(1, true);
@@ -2111,7 +2115,7 @@
       applyQualityLevel(0, true);
     } else {
       qualityMode = 'auto';
-      applyQualityLevel(2, true);
+      applyQualityLevel(3, true);
     }
     updateQualityBtn();
     showToast(qualityMode === 'auto' ? '画質: AUTO（重さに応じて自動調整）' : `画質: ${QUALITY_LABELS[qualityLevel]}（固定）`);
@@ -2210,7 +2214,7 @@
     ctx.fillStyle = color;
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.lineWidth = Math.max(2.5, size * 0.06);
+    ctx.lineWidth = Math.max(2, size * (qualityLevel === 0 ? 0.045 : 0.06));
     ctx.strokeStyle = outlineColor;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -2218,6 +2222,12 @@
   }
 
   function drawRoundedRect(x, y, w, h, r, fill, stroke, lw = 3) {
+    // ★ ULTRA LOW では角丸の代わりに高速な矩形を使用
+    if (qualityLevel === 0) {
+      if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+      if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeRect(x, y, w, h); }
+      return;
+    }
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -2350,13 +2360,26 @@
 
   function drawStageBackground(t) {
     const theme = currentSong.theme;
+    const horizonY = H * 0.54;
+
+    // ★ ULTRA LOW モード：超シンプルな背景（キャラ・浮遊ブロック・市松模様・グリッチなし）
+    if (qualityLevel === 0) {
+      ctx.fillStyle = theme.skyTop;
+      ctx.fillRect(0, 0, W, horizonY);
+      ctx.fillStyle = theme.floorA;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(0, horizonY - 2, W, 3);
+      return;
+    }
+
     const sky = ctx.createLinearGradient(0, 0, 0, H * 0.65);
     sky.addColorStop(0, theme.skyTop);
     sky.addColorStop(1, theme.skyBot);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    const floatCount = qualityLevel === 0 ? 2 : (qualityLevel === 1 ? 4 : 6);
+    const floatCount = qualityLevel === 1 ? 2 : (qualityLevel === 2 ? 4 : 6);
     for (let i = 0; i < floatCount; i++) {
       const bx = ((i * 230 + t * (10 + i * 3)) % (W + 180)) - 90;
       const by = H * (0.14 + (i % 3) * 0.08) + Math.sin(t * 1.2 + i) * 10;
@@ -2369,9 +2392,8 @@
       ctx.strokeRect(bx, by, bw, bh);
     }
 
-    const horizonY = H * 0.54;
-    const cols = qualityLevel === 0 ? 8 : 12;
-    const rows = qualityLevel === 0 ? 3 : 5;
+    const cols = qualityLevel === 1 ? 8 : 12;
+    const rows = qualityLevel === 1 ? 3 : 5;
     for (let r = 0; r < rows; r++) {
       const y0 = horizonY + (H - horizonY) * (r / rows);
       const y1 = horizonY + (H - horizonY) * ((r + 1) / rows);
@@ -2396,10 +2418,10 @@
     ctx.fillStyle = theme.accent;
     ctx.fillRect(0, horizonY - 2, W, 4);
 
-    if (currentSong.glitch && currentSong.glitch > 0 && qualityLevel > 0) {
+    if (currentSong.glitch && currentSong.glitch > 0 && qualityLevel >= 2) {
       const g = currentSong.glitch;
       const isSpecial = currentSong.id === 'special_finale';
-      if (beatPulse > 0.42 && qualityLevel === 2) {
+      if (beatPulse > 0.42 && qualityLevel === 3) {
         ctx.save();
         ctx.globalAlpha = (beatPulse - 0.42) * (isSpecial ? 0.34 : 0.28) * Math.min(1.5, g);
         ctx.fillStyle = isSpecial
@@ -2410,7 +2432,7 @@
       }
       ctx.save();
       const baseBars = isSpecial ? 9 : (currentSong.glitch >= 1 ? 6 : 3);
-      const bars = qualityLevel === 1 ? Math.ceil(baseBars / 2) : baseBars;
+      const bars = qualityLevel === 2 ? Math.ceil(baseBars / 2) : baseBars;
       for (let i = 0; i < bars; i++) {
         const gy = (Math.sin(t * (9 + i * 3) + i * 2.1) * 0.5 + 0.5) * H;
         const gh = 2 + (i % 3) * 3;
@@ -2491,7 +2513,6 @@
     ctx.fillStyle = '#19ff6c';
     ctx.fillRect(splitX, y, playerW, barH);
 
-    // 相手のゲージ押し時のネオンレッドフラッシュ＆「◀ PUSH!」表示
     if (gaugePushFlash > 0.05) {
       ctx.save();
       ctx.globalAlpha = Math.min(0.85, gaugePushFlash);
@@ -2501,35 +2522,40 @@
       ctx.font = '900 14px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 4;
       const pushX = Math.max(x + 48, Math.min(x + barW - 48, splitX));
       const pushY = y + barH + (downscroll ? 38 : -14);
-      ctx.strokeText('◀ PUSH!', pushX, pushY);
+      if (qualityLevel > 0) {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 4;
+        ctx.strokeText('◀ PUSH!', pushX, pushY);
+      }
       ctx.fillText('◀ PUSH!', pushX, pushY);
       ctx.restore();
     }
 
-    const iconSize = 26 + beatPulse * 5;
+    const iconSize = 26 + (qualityLevel === 0 ? 0 : beatPulse * 5);
     drawRoundedRect(splitX - iconSize - 2, y + barH / 2 - iconSize / 2, iconSize, iconSize, 7, currentSong.theme.oppHead, '#090a16', 3);
     drawRoundedRect(splitX + 2, y + barH / 2 - iconSize / 2, iconSize, iconSize, 7, '#00a8ff', '#090a16', 3);
 
     ctx.font = '800 13px Inter, sans-serif';
     ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 4;
     const textY = y + barH + 20;
+    const useStroke = qualityLevel > 0;
+    if (useStroke) {
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 4;
+    }
     ctx.textAlign = 'left';
-    ctx.strokeText(`SCORE: ${score.toLocaleString()}`, x, textY);
+    if (useStroke) ctx.strokeText(`SCORE: ${score.toLocaleString()}`, x, textY);
     ctx.fillText(`SCORE: ${score.toLocaleString()}`, x, textY);
     ctx.textAlign = 'center';
-    ctx.strokeText(`COMBO: ${combo}`, x + barW / 2, textY);
+    if (useStroke) ctx.strokeText(`COMBO: ${combo}`, x + barW / 2, textY);
     ctx.fillText(`COMBO: ${combo}`, x + barW / 2, textY);
     ctx.textAlign = 'right';
     const rightTxt = practiceMode
       ? `ACC: ${calcAccuracy().toFixed(1)}%  [練習 ${practiceSpeed}x]`
       : `ACC: ${calcAccuracy().toFixed(1)}%`;
-    ctx.strokeText(rightTxt, x + barW, textY);
+    if (useStroke) ctx.strokeText(rightTxt, x + barW, textY);
     ctx.fillText(rightTxt, x + barW, textY);
   }
 
@@ -2631,22 +2657,26 @@
     }
 
     if (judgedTimer > 0 && judgedText) {
-      const pop = 1 + Math.max(0, judgedTimer - 0.4) * 1.4;
+      const pop = qualityLevel === 0 ? 1 : (1 + Math.max(0, judgedTimer - 0.4) * 1.4);
       ctx.save();
       ctx.globalAlpha = Math.min(1, judgedTimer * 2.2);
       ctx.translate(playerLaneX + arrowGap * 1.5, downscroll ? (receptorY - arrowSize * 2.2) : (receptorY + arrowSize * 2.3));
       ctx.scale(pop, pop);
       ctx.font = '900 42px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#090a16';
-      ctx.strokeText(judgedText, 0, 0);
+      if (qualityLevel > 0) {
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#090a16';
+        ctx.strokeText(judgedText, 0, 0);
+      }
       ctx.fillStyle = judgedColor;
       ctx.fillText(judgedText, 0, 0);
       if (combo >= 3) {
         ctx.font = '900 22px Inter, sans-serif';
-        ctx.lineWidth = 5;
-        ctx.strokeText(`${combo} COMBO`, 0, 34);
+        if (qualityLevel > 0) {
+          ctx.lineWidth = 5;
+          ctx.strokeText(`${combo} COMBO`, 0, 34);
+        }
         ctx.fillStyle = '#fff';
         ctx.fillText(`${combo} COMBO`, 0, 34);
       }
@@ -2680,12 +2710,14 @@
           ctx.font = '900 24px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = pulse ? '#ff003c' : '#ffd60a';
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 5;
           const warnMsg = sw.isDouble
             ? '⚠ DOUBLE SAW ×2! 2回連続で回避！'
             : '⚠ SAW! SPACE / 画面の上をタップで回避！';
-          ctx.strokeText(warnMsg, W / 2, sawY - 36);
+          if (qualityLevel > 0) {
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.strokeText(warnMsg, W / 2, sawY - 36);
+          }
           ctx.fillText(warnMsg, W / 2, sawY - 36);
           ctx.restore();
         }
@@ -2698,7 +2730,7 @@
         ctx.rotate(sw.angle);
         const rOuter = sw.isDouble ? 48 : 44;
         const rInner = sw.isDouble ? 32 : 30;
-        const teeth = 12;
+        const teeth = qualityLevel === 0 ? 8 : 12;
         ctx.beginPath();
         for (let i = 0; i < teeth * 2; i++) {
           const r = i % 2 === 0 ? rOuter : rInner;
@@ -2759,9 +2791,11 @@
     ctx.font = '900 92px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = '#090a16';
-    ctx.strokeText(text, 0, 0);
+    if (qualityLevel > 0) {
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = '#090a16';
+      ctx.strokeText(text, 0, 0);
+    }
     ctx.fillStyle = color;
     ctx.fillText(text, 0, 0);
     ctx.restore();
@@ -2775,7 +2809,7 @@
     const dt = Math.min(0.05, rawDt);
     lastFrameTime = now;
 
-    // ★ 自動クオリティ調整（重い時は下げて、軽い時は上げる）
+    // ★ 自動クオリティ調整（ULTRA / LOW / MID / HIGH の4段階）
     if (gameState === 'playing' && qualityMode === 'auto') {
       fpsFrameCount++;
       fpsCheckTimer += rawDt;
@@ -2785,7 +2819,7 @@
         fpsCheckTimer = 0;
         if (fpsAvg < 44 && qualityLevel > 0) {
           applyQualityLevel(qualityLevel - 1, false);
-        } else if (fpsAvg >= 57 && qualityLevel < 2) {
+        } else if (fpsAvg >= 57 && qualityLevel < 3) {
           applyQualityLevel(qualityLevel + 1, false);
         }
       }
@@ -2844,7 +2878,6 @@
           oppReceptorFlash[n.dir] = 1.0;
           playVocal(audioCtx.currentTime, n.notePitch, Math.max(0.14, n.sustain + 0.14), false);
 
-          // ★ 相手のゲージ押し（下限0.06でギリギリ即死回避）
           if (currentSong.hasGaugePush && !practiceMode) {
             health = Math.max(0.06, health - 0.024);
             gaugePushFlash = 0.65;
@@ -2892,7 +2925,7 @@
               combo = 0;
               counts.miss++;
               bfPose = { dir: 1, timer: 0.45, miss: true };
-              screenShake = 18;
+              screenShake = qualityLevel === 0 ? 0 : 18;
               showJudgment('SAW HIT!!', '#ff003c');
               playSfx('danger');
             }
@@ -2908,7 +2941,7 @@
     }
 
     ctx.save();
-    if (screenShake > 0.2) {
+    if (screenShake > 0.2 && qualityLevel > 0) {
       ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
     }
     drawStageBackground(now / 1000);
