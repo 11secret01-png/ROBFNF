@@ -656,6 +656,470 @@
     border-radius: 10px;
     margin-bottom: 16px;
   }
+
+  /* ==================== MODE SELECT / BGM / STORY / FREEPLAY / CUTSCENE ==================== */
+  #bgmPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    background: rgba(10, 12, 28, 0.84);
+    border: 2px solid rgba(0, 240, 255, 0.65);
+    color: #e8fbff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 240, 255, 0.25);
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #bgmPill:hover {
+    transform: translateY(-1px);
+    border-color: #ffd60a;
+  }
+  #bgmPill.waiting {
+    border-color: #ffd60a;
+    color: #ffd60a;
+    animation: bgmWaitPulse 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes bgmWaitPulse {
+    from { box-shadow: 0 0 8px rgba(255, 214, 10, 0.35); transform: scale(1); }
+    to { box-shadow: 0 0 22px rgba(255, 214, 10, 0.85); transform: scale(1.03); }
+  }
+  #bgmPill .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  #bgmPill .eq-bar {
+    width: 3px;
+    background: #00f0ff;
+    border-radius: 2px;
+    height: 4px;
+  }
+  #bgmPill.playing .eq-bar:nth-child(1) { animation: eqBounce 0.45s ease-in-out infinite alternate; }
+  #bgmPill.playing .eq-bar:nth-child(2) { animation: eqBounce 0.38s 0.12s ease-in-out infinite alternate; background: #ff4fa3; }
+  #bgmPill.playing .eq-bar:nth-child(3) { animation: eqBounce 0.5s 0.22s ease-in-out infinite alternate; background: #ffd60a; }
+  @keyframes eqBounce {
+    from { height: 3px; }
+    to { height: 12px; }
+  }
+
+  .mode-menu-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1.25fr 0.85fr;
+    gap: 12px;
+    width: 100%;
+  }
+  @media (max-width: 720px) {
+    .mode-menu-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mode-menu-grid .mode-btn-lab {
+      grid-column: 1 / -1;
+    }
+  }
+  .mode-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    text-align: left;
+    padding: 15px 22px;
+    min-height: 76px;
+    border-radius: 16px;
+    border: 3px solid #fff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  }
+  .mode-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 55%);
+    pointer-events: none;
+  }
+  .mode-btn:hover { transform: translateY(-3px) scale(1.01); filter: brightness(1.08); }
+  .mode-btn:active { transform: translateY(2px); }
+  .mode-btn-title {
+    font-size: clamp(20px, 2.8vw, 28px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.05;
+  }
+  .mode-btn-sub {
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.92;
+  }
+  .mode-btn-story {
+    background: linear-gradient(135deg, #ff2e93 0%, #b14dff 55%, #ffd60a 135%);
+    color: #fff;
+    box-shadow: 0 7px 0 #5b0933, 0 0 28px rgba(255, 46, 147, 0.5);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+  }
+  .mode-btn-freeplay {
+    background: linear-gradient(135deg, #00e5ff 0%, #00c853 100%);
+    color: #052212;
+    box-shadow: 0 7px 0 #075b28, 0 0 28px rgba(0, 240, 255, 0.45);
+  }
+  .mode-btn-lab {
+    background: linear-gradient(135deg, rgba(16, 26, 56, 0.92), rgba(20, 46, 78, 0.92));
+    color: #00f0ff;
+    border-color: #00f0ff;
+    box-shadow: 0 7px 0 #062236, 0 0 18px rgba(0, 240, 255, 0.25);
+  }
+
+  /* Freeplay & Story Screen Full-Width Edge Layouts */
+  #freeplayScreen, #storyScreen {
+    background: linear-gradient(180deg, rgba(10, 12, 28, 0.82) 0%, rgba(10, 12, 28, 0.28) 28%, rgba(10, 12, 28, 0.48) 55%, rgba(10, 12, 28, 0.96) 100%);
+    justify-content: space-between;
+    align-items: stretch;
+    padding: clamp(10px, 2vw, 22px);
+    overflow-y: auto;
+  }
+  .subscreen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    padding-top: 40px;
+  }
+  .subscreen-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .subscreen-title {
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    text-shadow: 0 4px 0 #0d0f24, 0 0 20px rgba(0, 240, 255, 0.55);
+  }
+  .subscreen-sub {
+    font-size: 12px;
+    color: #cbd5ff;
+    font-weight: 800;
+    background: rgba(8, 10, 24, 0.72);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .assist-toggle {
+    background: rgba(18, 22, 48, 0.88);
+    color: #cbd5ff;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .assist-toggle.on {
+    background: rgba(25, 255, 108, 0.2);
+    border-color: #19ff6c;
+    color: #19ff6c;
+    box-shadow: 0 0 14px rgba(25, 255, 108, 0.35);
+  }
+
+  /* Story Week Cards */
+  .story-week-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 960px) {
+    .story-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .story-week-grid { grid-template-columns: 1fr; }
+  }
+  .story-week-card {
+    background: rgba(16, 18, 42, 0.92);
+    border: 3px solid rgba(255, 255, 255, 0.24);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    font-family: inherit;
+  }
+  .story-week-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: var(--week-accent, #00f0ff);
+  }
+  .story-week-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.65);
+  }
+  .story-week-card.selected {
+    border-color: #ffd60a;
+    box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.45), 0 8px 24px rgba(0, 0, 0, 0.45);
+    transform: translateY(-3px) scale(1.01);
+  }
+  .story-week-card.week-final {
+    grid-column: 1 / -1;
+    border-color: #ffd60a;
+    background: linear-gradient(110deg, rgba(16, 10, 0, 0.97) 0%, rgba(46, 0, 48, 0.97) 48%, rgba(0, 32, 48, 0.97) 100%);
+    animation: specialGlow 1.6s ease-in-out infinite alternate;
+  }
+  .story-week-card.locked {
+    filter: grayscale(0.85) brightness(0.7);
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.28);
+    cursor: not-allowed;
+  }
+  .story-week-card.locked:hover {
+    transform: none;
+    border-color: rgba(255, 110, 110, 0.65);
+  }
+  .week-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    padding-left: 6px;
+  }
+  .week-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--week-accent, #00f0ff);
+    color: #090a16;
+    letter-spacing: 0.6px;
+  }
+  .week-clear-pill {
+    font-size: 11px;
+    font-weight: 900;
+    color: #19ff6c;
+    background: rgba(25, 255, 108, 0.16);
+    border: 1px solid #19ff6c;
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+  .week-title {
+    font-size: clamp(16px, 2vw, 19px);
+    font-weight: 900;
+    padding-left: 6px;
+    margin-bottom: 3px;
+  }
+  .week-desc {
+    font-size: 11px;
+    color: #c3ccf0;
+    line-height: 1.4;
+    padding-left: 6px;
+    margin-bottom: 7px;
+  }
+  .week-songs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-left: 6px;
+    margin-bottom: 6px;
+  }
+  .week-song-chip {
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: #eef2ff;
+  }
+  .week-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffe26a;
+  }
+  .story-selected-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: rgba(12, 14, 34, 0.92);
+    border: 2px solid rgba(255, 214, 10, 0.55);
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+
+  /* Story Cutscene Dialogue Overlay (keeps stage & characters visible!) */
+  #cutsceneScreen {
+    background: linear-gradient(180deg, rgba(6,8,20,0.42) 0%, rgba(6,8,20,0.04) 24%, rgba(6,8,20,0.06) 62%, rgba(6,8,20,0.88) 100%);
+    justify-content: space-between;
+    align-items: stretch;
+    padding: clamp(12px, 2.2vw, 24px);
+    cursor: pointer;
+  }
+  .cutscene-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 40px;
+    flex-wrap: wrap;
+  }
+  .cutscene-badge {
+    background: rgba(10, 12, 28, 0.85);
+    border: 2px solid #ffd60a;
+    color: #ffd60a;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.7px;
+  }
+  .dialogue-wrap {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .dialogue-speaker-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: -3px;
+    z-index: 2;
+    padding: 0 18px;
+  }
+  .dialogue-speaker-row.side-left { justify-content: flex-start; }
+  .dialogue-speaker-row.side-right { justify-content: flex-end; flex-direction: row-reverse; }
+  .dialogue-speaker-row.side-center { justify-content: center; }
+
+  .dialogue-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    border: 3px solid #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.45);
+    flex-shrink: 0;
+    animation: avatarPop 0.22s ease;
+  }
+  @keyframes avatarPop {
+    from { transform: translateY(8px) scale(0.88); }
+    to { transform: translateY(0) scale(1); }
+  }
+  .avatar-cap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 16px;
+    border-bottom: 2px solid #111222;
+  }
+  .avatar-visor {
+    position: absolute;
+    top: 17px; left: 7px; right: 7px;
+    height: 12px;
+    border-radius: 3px;
+    background: #0b0c1a;
+    border: 2px solid var(--speaker-accent, #00f0ff);
+  }
+  .avatar-eyes {
+    position: absolute;
+    top: 22px; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .avatar-eyes span {
+    width: 6px; height: 7px;
+    border-radius: 50%;
+    background: #111222;
+    display: block;
+  }
+  .avatar-mouth {
+    position: absolute;
+    bottom: 9px; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 6px;
+    border-radius: 0 0 8px 8px;
+    background: #ff4d6d;
+    border: 2px solid #111222;
+  }
+  .dialogue-nameplate {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--speaker-accent, #00f0ff);
+    color: #0b0c1a;
+    border: 3px solid #fff;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    padding: 5px 16px 7px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    box-shadow: 0 -2px 16px rgba(0,0,0,0.35);
+  }
+  .dialogue-box {
+    background: linear-gradient(160deg, rgba(12, 14, 34, 0.96), rgba(22, 14, 42, 0.96));
+    border: 3px solid var(--speaker-accent, #00f0ff);
+    border-radius: 18px;
+    padding: clamp(14px, 2.2vw, 22px) clamp(16px, 2.8vw, 28px);
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 12px 38px rgba(0,0,0,0.65), 0 0 28px rgba(0,0,0,0.45);
+  }
+  .dialogue-text {
+    font-size: clamp(15px, 2.2vw, 20px);
+    font-weight: 800;
+    line-height: 1.55;
+    color: #fff;
+    letter-spacing: 0.3px;
+    min-height: 2.2em;
+    white-space: pre-wrap;
+  }
+  .dialogue-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #b7c2e8;
+  }
+  .dialogue-next-hint {
+    color: #ffd60a;
+    animation: nextBounce 0.75s ease-in-out infinite alternate;
+  }
+  @keyframes nextBounce {
+    from { transform: translateY(0); opacity: 0.75; }
+    to { transform: translateY(3px); opacity: 1; }
+  }
 </style>
 </head>
 <body>
@@ -673,7 +1137,7 @@
     <button id="pauseBtn" class="icon-btn" style="display:none;" title="一時停止">⏸</button>
   </div>
 
-  <!-- Title / Song Select Overlay (Full-Width Edge Layout) -->
+  <!-- Title Overlay (Full-Width Edge Layout) -->
   <div id="titleScreen" class="overlay">
     <div class="title-top-bar">
       <div class="logo-wrap">
@@ -684,14 +1148,138 @@
         <div class="controls-hint">
           操作: <kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> / <kbd>WASD</kbd> / <kbd>DFJK</kbd> / スマホ: タップ＆すりすり（スライド） ｜ 丸鋸回避: <kbd>SPACE</kbd>（画面上部タップ）
         </div>
+        <div>
+          <button type="button" id="bgmPill" class="waiting" title="クリックでBGMを再生 / 一時停止">
+            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            <span id="bgmPillText">♪ BGM: BLOX STREET（タップで再生）</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="title-bottom-dock">
+      <div class="mode-menu-grid">
+        <button type="button" id="openStoryBtn" class="mode-btn mode-btn-story">
+          <span class="mode-btn-title">📖 STORY MODE</span>
+          <span class="mode-btn-sub" id="storyModeBtnSub">消えたコアを取り戻せ！ 全6章</span>
+        </button>
+        <button type="button" id="openFreeplayBtn" class="mode-btn mode-btn-freeplay">
+          <span class="mode-btn-title">🎵 FREEPLAY</span>
+          <span class="mode-btn-sub" id="freeplayModeBtnSub">好きな曲を自由にバトル！ 全19曲</span>
+        </button>
+        <button type="button" id="openLabBtn" class="mode-btn mode-btn-lab">
+          <span class="mode-btn-title" style="font-size:clamp(17px, 2.2vw, 22px);">🛠 練習ステージ</span>
+          <span class="mode-btn-sub">丸鋸＆ノーツ特訓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Freeplay Song Select Overlay (Full-Width) -->
+  <div id="freeplayScreen" class="overlay hidden">
+    <div class="subscreen-top">
+      <div class="subscreen-header-left">
+        <button type="button" id="closeFreeplayBtn" class="btn btn-secondary">← タイトルにもどる</button>
+        <div>
+          <div class="subscreen-title" style="color:#00f0ff;">🎵 FREEPLAY</div>
+          <div class="subscreen-sub" id="freeplayNowPlaying">♪ PREVIEW: BLOX STREET (EASY)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="title-bottom-dock" style="margin-top:14px;">
       <div class="song-grid" id="songGrid"></div>
       <div class="actions-row" style="flex-shrink:0; width:100%; flex-wrap:nowrap;">
-        <button id="openLabBtn" class="btn btn-secondary" style="min-height:48px; padding:10px 20px; white-space:nowrap; border-color:#00f0ff; color:#00f0ff; background:rgba(0,240,255,0.12);">🛠 練習ステージ</button>
+        <button id="openLabFromFreeplayBtn" class="btn btn-secondary" style="min-height:48px; padding:10px 20px; white-space:nowrap; border-color:#00f0ff; color:#00f0ff; background:rgba(0,240,255,0.12);">🛠 練習ステージ</button>
         <button id="playBtn" class="btn btn-play" style="flex:1; min-height:48px; padding:10px 24px; white-space:nowrap;">▶ PLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Mode Week Select Overlay (Full-Width) -->
+  <div id="storyScreen" class="overlay hidden">
+    <div class="subscreen-top">
+      <div class="subscreen-header-left">
+        <button type="button" id="closeStoryBtn" class="btn btn-secondary">← タイトルにもどる</button>
+        <div>
+          <div class="subscreen-title" style="color:#ff4fa3;">📖 STORY MODE</div>
+          <div class="subscreen-sub">消えたサーバー・コアを取り戻せ！ <span id="storyProgressText">CLEAR: 0 / 6</span></div>
+        </div>
+      </div>
+      <button type="button" id="storyAssistBtn" class="assist-toggle" title="ONにするとストーリー中のダメージを軽減します">🛡 応援モード: OFF（本番）</button>
+    </div>
+
+    <div class="title-bottom-dock" style="margin-top:14px;">
+      <div class="story-week-grid" id="storyWeekGrid"></div>
+      <div class="story-selected-bar">
+        <div style="flex:1; min-width:220px;">
+          <div style="font-size:15px; font-weight:900; color:#ffd60a;" id="storySelectedTitle">WEEK 1: シティの異変</div>
+          <div style="font-size:12px; color:#d7e0ff; font-weight:700;" id="storySelectedDesc">BLOX CITYの祭りに走る赤いノイズ。DJ NOOBから異変の調査が始まる！</div>
+        </div>
+        <button type="button" id="startStoryBtn" class="btn btn-play" style="min-height:50px; padding:10px 32px; white-space:nowrap;">▶ ストーリー開始！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Cutscene Dialogue Overlay -->
+  <div id="cutsceneScreen" class="overlay hidden">
+    <div class="cutscene-topbar">
+      <div class="cutscene-badge" id="cutsceneBadge">WEEK 1 • STAGE 1 / 3 — BLOX STREET</div>
+      <button type="button" id="cutsceneSkipBtn" class="btn btn-secondary" style="padding:7px 16px;">SKIP ▶▶</button>
+    </div>
+
+    <div class="dialogue-wrap" id="dialogueWrap">
+      <div class="dialogue-speaker-row side-left" id="dialogueSpeakerRow">
+        <div class="dialogue-avatar" id="dialogueAvatar"></div>
+        <div class="dialogue-nameplate" id="dialogueNameplate">
+          <span id="dialogueSpeaker">DJ NOOB</span>
+        </div>
+      </div>
+      <div class="dialogue-box" id="dialogueBox">
+        <div class="dialogue-text" id="dialogueText"></div>
+        <div class="dialogue-footer">
+          <span id="dialogueProgress">1 / 4</span>
+          <span class="dialogue-next-hint" id="dialogueHint">▼ タップ / ENTER / SPACE でつぎへ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Week Clear Summary Overlay -->
+  <div id="storyClearScreen" class="overlay hidden" style="background: rgba(8,10,24,0.84); backdrop-filter: blur(5px); justify-content: flex-end; padding: clamp(16px, 3vw, 32px);">
+    <div class="modal-card" style="border-color:#ffd60a;">
+      <div class="result-layout">
+        <div style="text-align:center;">
+          <div class="rank-badge" id="storyClearRank" style="width:104px; height:104px; font-size:58px; margin-bottom:8px; background:#ffd60a; color:#0c0d1c;">S</div>
+          <div class="modal-title" id="storyClearTitle" style="font-size:clamp(22px, 3vw, 34px); margin-bottom:2px; color:#ffd60a;">WEEK 1 CLEAR!</div>
+          <div class="modal-sub" id="storyClearSub" style="margin-bottom:0;">シティの異変</div>
+        </div>
+        <div style="width:100%;">
+          <div id="storyUnlockBanner" class="unlock-banner" style="display:none;">🎉 WEEK 2 解放！！</div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">TOTAL SCORE</div>
+              <div class="stat-val" id="storyResScore">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">AVG ACCURACY</div>
+              <div class="stat-val" id="storyResAcc">100%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">MAX COMBO</div>
+              <div class="stat-val" id="storyResCombo">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">WEEK BEST</div>
+              <div class="stat-val" id="storyResBest" style="color:#ffe26a;">0</div>
+            </div>
+          </div>
+          <div class="actions-row" style="justify-content:flex-end;">
+            <button type="button" id="storyNextWeekBtn" class="btn btn-play" style="font-size:18px; padding:12px 30px;">▶ 次のWEEKへ！</button>
+            <button type="button" id="storyBackSelectBtn" class="btn btn-secondary" style="padding:12px 22px;">📖 ストーリー選択</button>
+            <button type="button" id="storyBackTitleBtn" class="btn btn-secondary" style="padding:12px 22px;">☰ タイトル</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1139,6 +1727,331 @@
         [[0,0,0],[0.25,2,0],[0.5,0,0],[0.75,2,0],[1,1,0,1],[1.25,3,0],[1.5,1,0],[1.75,3,0],[2,0,0],[2,3,0],[2.25,1,0],[2.5,2,0,1],[2.75,3,0],[3,2,0],[3.25,1,0],[3.5,0,0],[3.75,3,0]],
         [[0,0,0],[0,2,0],[0.25,1,0],[0.25,3,0],[0.5,0,0],[0.75,2,0,1],[1,1,0],[1,3,0],[1.25,2,0],[1.5,0,0],[1.75,3,0],[2,0,0],[2,2,0],[2.25,1,0,1],[2.5,3,0],[2.75,2,0],[3,0,0],[3,3,0],[3.5,1,0],[3.5,2,0]]
       ]
+    },
+    {
+      id: 'pizza_dash',
+      title: 'PIZZA DASH',
+      subtitle: 'VS CHEF BLOX',
+      difficulty: 'EASY',
+      badgeClass: 'badge-easy',
+      bpm: 124,
+      measures: 16,
+      scrollSpeed: 450,
+      theme: {
+        skyTop: '#2b180a',
+        skyBot: '#ff8a3d',
+        floorA: '#3d2514',
+        floorB: '#54351e',
+        accent: '#ffd60a',
+        oppColor: '#ff7b00',
+        oppHead: '#ffe5b4',
+        oppTorso: '#f97316',
+        oppLegs: '#3f2e21',
+        oppLabel: 'CHEF BLOX'
+      },
+      bassLine: [48, 48, 53, 53, 55, 55, 53, 53],
+      leadNotes: [72, 76, 79, 76, 74, 77, 81, 77, 79, 76, 74, 72, 74, 76, 79, 72],
+      patterns: [
+        [[0,0,0],[1,1,0],[2,2,0],[3,3,0.5]],
+        [[0,3,0],[1,2,0],[2,1,0],[3,0,0.5]],
+        [[0,1,0],[0.5,2,0],[1,3,0],[2,0,0],[2.5,1,0],[3,2,0]],
+        [[0,0,0],[1,2,0],[1.5,1,0],[2,3,0],[3,1,0.5]]
+      ]
+    },
+    {
+      id: 'brookhaven_beat',
+      title: 'BROOKHAVEN',
+      subtitle: 'VS POLICE NOOB',
+      difficulty: 'NORMAL',
+      badgeClass: 'badge-normal',
+      bpm: 142,
+      measures: 18,
+      scrollSpeed: 540,
+      theme: {
+        skyTop: '#0b1936',
+        skyBot: '#2e6cff',
+        floorA: '#182442',
+        floorB: '#23345e',
+        accent: '#38bdf8',
+        oppColor: '#3b82f6',
+        oppHead: '#fde047',
+        oppTorso: '#1d4ed8',
+        oppLegs: '#0f172a',
+        oppLabel: 'POLICE NOOB'
+      },
+      bassLine: [45, 45, 48, 48, 50, 50, 47, 47],
+      leadNotes: [72, 74, 75, 79, 77, 75, 74, 72, 74, 77, 79, 82, 79, 77, 75, 74],
+      patterns: [
+        [[0,0,0],[0.5,2,0],[1,3,0],[1.5,1,0],[2,0,0],[2.5,3,0],[3,2,0.5]],
+        [[0,1,0],[0.5,1,0],[1,2,0],[1.5,3,0],[2,2,0],[2.5,0,0],[3,1,0],[3.5,2,0]],
+        [[0,3,0],[0.5,2,0],[1,1,0],[1.5,0,0],[2,1,0],[2.5,2,0],[3,3,0.4]],
+        [[0,0,0],[0,3,0],[1,1,0],[1.5,2,0],[2,3,0],[2.5,0,0],[3,2,0],[3.5,1,0]]
+      ]
+    },
+    {
+      id: 'doors_escape',
+      title: 'DOORS ESCAPE',
+      subtitle: 'VS RUSH ENTITY',
+      difficulty: 'HARD',
+      badgeClass: 'badge-hard',
+      bpm: 162,
+      measures: 20,
+      scrollSpeed: 650,
+      healthPenaltyMul: 1.15,
+      glitch: 0.35,
+      theme: {
+        skyTop: '#0e0a08',
+        skyBot: '#4a2b18',
+        floorA: '#1c1512',
+        floorB: '#2d211b',
+        accent: '#f59e0b',
+        oppColor: '#94a3b8',
+        oppHead: '#09090b',
+        oppTorso: '#27272a',
+        oppLegs: '#09090b',
+        oppLabel: 'RUSH'
+      },
+      bassLine: [40, 40, 43, 43, 41, 41, 40, 39],
+      leadNotes: [76, 79, 80, 79, 76, 75, 76, 79, 82, 80, 79, 76, 75, 74, 72, 71],
+      patterns: [
+        [[0,0,0],[0.25,1,0],[0.5,2,0],[0.75,3,0],[1.5,2,0],[2,1,0],[2.5,0,0],[3,3,0],[3.5,2,0]],
+        [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,1,0],[1.5,3,0],[2,2,0],[2.5,1,0],[3,0,0.4]],
+        [[0,0,0],[0.5,3,0],[0.75,2,0],[1,1,0],[1.5,2,0],[2,3,0],[2.25,1,0],[2.5,0,0],[3,2,0],[3.5,3,0]],
+        [[0,1,0],[0,2,0],[0.5,0,0],[1,3,0],[1.25,2,0],[1.5,1,0],[2,0,0],[2.5,3,0],[3,1,0],[3.25,2,0],[3.5,3,0]]
+      ]
+    },
+    {
+      id: 'natural_disaster',
+      title: 'DISASTER RUN',
+      subtitle: 'VS TORNADO BOSS',
+      difficulty: 'HARD',
+      badgeClass: 'badge-hard',
+      hasSaws: true,
+      bpm: 168,
+      measures: 20,
+      scrollSpeed: 680,
+      healthPenaltyMul: 1.2,
+      theme: {
+        skyTop: '#112229',
+        skyBot: '#467a8a',
+        floorA: '#1d3038',
+        floorB: '#2a454f',
+        accent: '#67e8f9',
+        oppColor: '#22d3ee',
+        oppHead: '#cbd5e1',
+        oppTorso: '#0e7490',
+        oppLegs: '#1e293b',
+        oppLabel: 'TORNADO'
+      },
+      bassLine: [43, 43, 46, 46, 48, 48, 45, 43],
+      leadNotes: [74, 77, 79, 82, 81, 79, 77, 74, 75, 77, 79, 82, 84, 82, 79, 77],
+      patterns: [
+        [[0,0,0],[0.5,1,0],[1,2,0],[1.5,3,0],[2,2,0],[2.25,3,0],[2.5,1,0],[3,0,0],[3.5,2,0]],
+        [[0,3,0],[0.5,0,0],[1,1,0],[1.5,2,0],[2,3,0],[2.5,2,0],[3,1,0],[3.25,0,0],[3.5,3,0]],
+        [[0,0,0],[0,2,0],[0.5,1,0],[1,3,0],[1.5,0,0],[2,2,0],[2.5,1,0],[3,3,0],[3.5,0,0]],
+        [[0,1,0],[0.25,2,0],[0.5,3,0],[1,0,0],[1.25,1,0],[1.5,2,0],[2,3,0],[2.5,1,0],[3,0,0.4]]
+      ]
+    },
+    {
+      id: 'tower_of_hell',
+      title: 'HELL TOWER',
+      subtitle: 'VS LASER GUARD',
+      difficulty: '鬼 ONI',
+      badgeClass: 'badge-oni',
+      cardClass: 'card-oni',
+      hasDangerNotes: true,
+      bpm: 178,
+      measures: 22,
+      scrollSpeed: 740,
+      healthPenaltyMul: 1.35,
+      glitch: 0.6,
+      theme: {
+        skyTop: '#1a040d',
+        skyBot: '#c9184a',
+        floorA: '#240b18',
+        floorB: '#3b1026',
+        accent: '#ff4d6d',
+        oppColor: '#ff4d6d',
+        oppHead: '#ffb3c1',
+        oppTorso: '#a4133c',
+        oppLegs: '#590d22',
+        oppLabel: 'LASER GUARD'
+      },
+      bassLine: [41, 41, 44, 44, 46, 46, 43, 41],
+      leadNotes: [77, 80, 82, 84, 82, 80, 77, 75, 76, 77, 80, 82, 85, 84, 82, 80],
+      patterns: [
+        [[0,0,0],[0.25,1,0],[0.5,2,0,1],[0.75,3,0],[1,2,0],[1.25,1,0],[1.5,0,0],[2,3,0],[2.25,2,0],[2.5,1,0,1],[3,0,0],[3.5,3,0]],
+        [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,0,0,1],[1.25,1,0],[1.5,2,0],[1.75,3,0],[2,1,0],[2.5,2,0],[3,3,0,1],[3.5,0,0]],
+        [[0,0,0],[0,3,0],[0.5,1,0],[0.75,2,0],[1,3,0],[1.5,0,0,1],[2,2,0],[2.25,1,0],[2.5,3,0],[2.75,0,0],[3,1,0],[3.5,2,0]],
+        [[0,1,0],[0.25,2,0],[0.5,3,0],[0.75,1,0,1],[1,0,0],[1.25,2,0],[1.5,3,0],[1.75,1,0],[2,0,0],[2,2,0],[2.5,1,0],[2.5,3,0],[3,2,0]]
+      ]
+    },
+    {
+      id: 'rainbow_friends',
+      title: 'RAINBOW CHASE',
+      subtitle: 'VS BLUE MONSTER',
+      difficulty: 'NORMAL',
+      badgeClass: 'badge-normal',
+      bpm: 138,
+      measures: 18,
+      scrollSpeed: 530,
+      theme: {
+        skyTop: '#061a3a',
+        skyBot: '#1b6ca8',
+        floorA: '#13274a',
+        floorB: '#1d396b',
+        accent: '#60a5fa',
+        oppColor: '#2563eb',
+        oppHead: '#3b82f6',
+        oppTorso: '#1d4ed8',
+        oppLegs: '#1e3a8a',
+        oppLabel: 'BLUE'
+      },
+      bassLine: [48, 48, 46, 46, 44, 44, 43, 43],
+      leadNotes: [72, 75, 77, 79, 77, 75, 72, 70, 72, 74, 75, 77, 79, 77, 75, 74],
+      patterns: [
+        [[0,0,0],[0.5,2,0],[1,1,0],[1.5,3,0],[2,2,0],[3,0,0.6]],
+        [[0,3,0],[0.5,1,0],[1,2,0],[1.5,0,0],[2,1,0],[2.5,3,0],[3,2,0.5]],
+        [[0,0,0],[0.5,1,0],[1,2,0],[1.5,3,0],[2,3,0],[2.5,2,0],[3,1,0],[3.5,0,0]],
+        [[0,1,0],[1,2,0],[1.5,3,0],[2,0,0],[2.5,2,0],[3,3,0.6]]
+      ]
+    },
+    {
+      id: 'blade_ball',
+      title: 'BLADE PARRY',
+      subtitle: 'VS CYBER SAMURAI',
+      difficulty: '鬼 ONI',
+      badgeClass: 'badge-oni',
+      cardClass: 'card-oni',
+      hasSaws: true,
+      hasDoubleSaws: true,
+      bpm: 184,
+      measures: 22,
+      scrollSpeed: 780,
+      healthPenaltyMul: 1.4,
+      glitch: 0.75,
+      theme: {
+        skyTop: '#03121c',
+        skyBot: '#0077b6',
+        floorA: '#0a1c29',
+        floorB: '#122e42',
+        accent: '#00f5d4',
+        oppColor: '#00f5d4',
+        oppHead: '#0f172a',
+        oppTorso: '#0284c7',
+        oppLegs: '#0f172a',
+        oppLabel: 'SAMURAI'
+      },
+      bassLine: [38, 38, 41, 41, 43, 43, 45, 43],
+      leadNotes: [79, 82, 84, 86, 84, 82, 79, 77, 79, 81, 82, 84, 87, 86, 84, 81],
+      patterns: [
+        [[0,0,0],[0.25,3,0],[0.5,1,0],[0.75,2,0],[1,0,0],[1.25,2,0],[1.5,1,0],[1.75,3,0],[2,2,0],[2.5,0,0],[3,3,0],[3.25,1,0],[3.5,2,0]],
+        [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,1,0],[1.25,3,0],[1.5,0,0],[1.75,2,0],[2,3,0],[2.25,1,0],[2.5,2,0],[3,0,0],[3.5,3,0]],
+        [[0,0,0],[0,2,0],[0.5,1,0],[0.5,3,0],[1,0,0],[1.25,1,0],[1.5,2,0],[1.75,3,0],[2,2,0],[2.5,1,0],[3,0,0],[3.25,2,0],[3.5,3,0]],
+        [[0,1,0],[0.25,0,0],[0.5,2,0],[0.75,3,0],[1,2,0],[1.25,1,0],[1.5,0,0],[2,3,0],[2,1,0],[2.5,2,0],[2.5,0,0],[3,1,0.4]]
+      ]
+    },
+    {
+      id: 'speed_run_4',
+      title: 'SPEED RUN',
+      subtitle: 'VS NEON RUNNER',
+      difficulty: 'EASY',
+      badgeClass: 'badge-easy',
+      bpm: 132,
+      measures: 16,
+      scrollSpeed: 480,
+      theme: {
+        skyTop: '#051f18',
+        skyBot: '#10b981',
+        floorA: '#0d2e24',
+        floorB: '#164536',
+        accent: '#34d399',
+        oppColor: '#10b981',
+        oppHead: '#d1fae5',
+        oppTorso: '#059669',
+        oppLegs: '#064e3b',
+        oppLabel: 'RUNNER'
+      },
+      bassLine: [50, 50, 55, 55, 52, 52, 48, 48],
+      leadNotes: [74, 76, 79, 81, 79, 76, 74, 72, 74, 79, 81, 83, 81, 79, 76, 74],
+      patterns: [
+        [[0,0,0],[0.5,1,0],[1,2,0],[1.5,3,0],[2,2,0],[3,1,0]],
+        [[0,3,0],[0.5,2,0],[1,1,0],[1.5,0,0],[2,1,0],[3,2,0]],
+        [[0,0,0],[1,3,0],[1.5,2,0],[2,1,0],[2.5,0,0],[3,3,0.5]],
+        [[0,2,0],[0.5,3,0],[1,0,0],[1.5,1,0],[2,2,0],[3,0,0.5]]
+      ]
+    },
+    {
+      id: 'murder_mystery',
+      title: 'MYSTERY NIGHT',
+      subtitle: 'VS SHADOW KNIFE',
+      difficulty: '裏鬼 URA',
+      badgeClass: 'badge-ura',
+      cardClass: 'card-ura',
+      hasDangerNotes: true,
+      hasGaugePush: true,
+      bpm: 196,
+      measures: 24,
+      scrollSpeed: 860,
+      healthPenaltyMul: 1.55,
+      glitch: 1.1,
+      theme: {
+        skyTop: '#08020d',
+        skyBot: '#5b0e2d',
+        floorA: '#16091f',
+        floorB: '#261036',
+        accent: '#ff2e93',
+        oppColor: '#e11d48',
+        oppHead: '#18181b',
+        oppTorso: '#881337',
+        oppLegs: '#09090b',
+        oppLabel: 'SHADOW'
+      },
+      bassLine: [36, 36, 39, 39, 41, 41, 40, 39],
+      leadNotes: [76, 79, 80, 83, 84, 83, 80, 79, 77, 79, 82, 84, 86, 84, 82, 79],
+      patterns: [
+        [[0,0,0],[0.25,1,0],[0.5,2,0,1],[0.75,3,0],[1,0,0],[1.25,2,0],[1.5,1,0],[1.75,3,0],[2,0,0],[2,3,0],[2.25,1,0,1],[2.5,2,0],[2.75,3,0],[3,2,0],[3.25,1,0],[3.5,0,0],[3.75,3,0]],
+        [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,1,0,1],[1.25,0,0],[1.5,2,0],[1.75,3,0],[2,1,0],[2,2,0],[2.5,0,0],[2.5,3,0],[2.75,2,0,1],[3,1,0],[3.25,3,0],[3.5,0,0],[3.75,2,0]],
+        [[0,0,0],[0.25,3,0],[0.5,0,0,1],[0.75,3,0],[1,1,0],[1.25,2,0],[1.5,1,0],[1.75,2,0],[2,0,0],[2.25,1,0],[2.5,2,0,1],[2.75,3,0],[3,2,0],[3.25,1,0],[3.5,2,0],[3.75,3,0]],
+        [[0,0,0],[0,2,0],[0.25,1,0],[0.5,3,0],[0.5,1,0],[0.75,2,0,1],[1,0,0],[1.25,1,0],[1.5,2,0],[1.75,3,0],[2,3,0],[2.25,2,0],[2.5,1,0],[2.75,0,0,1],[3,0,0],[3,3,0],[3.5,1,0.4]]
+      ]
+    },
+    {
+      id: 'blox_galaxy',
+      title: 'GALAXY CORE',
+      subtitle: 'VS STAR TITAN',
+      difficulty: '裏鬼 URA',
+      badgeClass: 'badge-ura',
+      cardClass: 'card-ura',
+      hasDangerNotes: true,
+      hasSaws: true,
+      hasDoubleSaws: true,
+      hasGaugePush: true,
+      bpm: 204,
+      measures: 24,
+      scrollSpeed: 900,
+      healthPenaltyMul: 1.65,
+      glitch: 1.25,
+      theme: {
+        skyTop: '#020014',
+        skyBot: '#3a0ca3',
+        floorA: '#0b0624',
+        floorB: '#180d45',
+        accent: '#f72585',
+        oppColor: '#7209b7',
+        oppHead: '#f8fafc',
+        oppTorso: '#4361ee',
+        oppLegs: '#1e1b4b',
+        oppLabel: 'STAR TITAN'
+      },
+      bassLine: [39, 39, 42, 42, 44, 44, 46, 44],
+      leadNotes: [80, 83, 85, 87, 89, 87, 85, 83, 82, 83, 86, 87, 90, 89, 87, 83],
+      patterns: [
+        [[0,0,0],[0,3,0],[0.25,1,0],[0.5,2,0,1],[0.75,3,0],[1,0,0],[1,2,0],[1.25,1,0],[1.5,3,0],[1.75,2,0],[2,0,0],[2.25,1,0],[2.5,2,0,1],[2.75,3,0],[3,2,0],[3.25,1,0],[3.5,0,0],[3.75,3,0]],
+        [[0,3,0],[0.25,2,0],[0.5,1,0],[0.75,0,0],[1,0,0,1],[1,3,0],[1.25,1,0],[1.5,2,0],[1.75,3,0],[2,1,0],[2,2,0],[2.25,0,0],[2.5,3,0,1],[2.75,1,0],[3,2,0],[3.25,0,0],[3.5,3,0],[3.75,2,0]],
+        [[0,0,0],[0.25,2,0],[0.5,0,0],[0.75,2,0],[1,1,0,1],[1.25,3,0],[1.5,1,0],[1.75,3,0],[2,0,0],[2,1,0],[2.25,2,0],[2.5,3,0],[2.5,0,0],[2.75,1,0,1],[3,2,0],[3.25,3,0],[3.5,1,0],[3.75,0,0]],
+        [[0,0,0],[0,2,0],[0.25,1,0],[0.25,3,0],[0.5,0,0],[0.75,2,0,1],[1,1,0],[1,3,0],[1.25,2,0],[1.5,0,0],[1.75,3,0],[2,0,0],[2,2,0],[2.25,1,0,1],[2.5,3,0],[2.75,2,0],[3,0,0],[3,3,0],[3.5,1,0],[3.5,2,0]]
+      ]
     }
   ];
 
@@ -1176,7 +2089,325 @@
   let W = window.innerWidth;
   let H = window.innerHeight;
 
-  let gameState = 'menu'; // 'menu' | 'lab' | 'countdown' | 'playing' | 'paused' | 'result'
+  let gameState = 'menu'; // 'menu' | 'story' | 'freeplay' | 'cutscene' | 'storyClear' | 'lab' | 'countdown' | 'playing' | 'paused' | 'result'
+  let labReturnState = 'menu'; // 'menu' | 'freeplay'
+
+  // ★ ストーリーモードデータ（既存19曲を全7章の壮大な冒険に再構成！）
+  const STORY_SPEAKERS = {
+    YOU:            { name: 'YOU',            side: 'right',  head: '#ffe047', torso: '#00a8ff', accent: '#ff2e93', cap: '#ff2e93', voice: 520, isPlayer: true },
+    SYSTEM:         { name: 'SYSTEM',         side: 'center', head: '#0f172a', torso: '#1e293b', accent: '#00f0ff', visor: true, voice: 360 },
+    DJ_NOOB:        { name: 'DJ NOOB',        side: 'left',   head: '#ffe047', torso: '#2563eb', accent: '#ffd60a', visor: true, voice: 390 },
+    CHEF_BLOX:      { name: 'CHEF BLOX',      side: 'left',   head: '#ffe5b4', torso: '#f97316', accent: '#ffd60a', cap: '#ffffff', voice: 330 },
+    NEON_RUNNER:    { name: 'NEON RUNNER',    side: 'left',   head: '#d1fae5', torso: '#059669', accent: '#34d399', visor: true, voice: 470 },
+    POLICE_NOOB:    { name: 'POLICE NOOB',    side: 'left',   head: '#fde047', torso: '#1d4ed8', accent: '#38bdf8', cap: '#1e3a8a', voice: 285 },
+    BLUE:           { name: 'BLUE',           side: 'left',   head: '#3b82f6', torso: '#1d4ed8', accent: '#60a5fa', voice: 195 },
+    OBBY_KING:      { name: 'OBBY KING',      side: 'left',   head: '#f5cfa0', torso: '#ef4444', accent: '#ff385c', cap: '#ffd60a', voice: 270 },
+    RUSH:           { name: 'RUSH',           side: 'left',   head: '#09090b', torso: '#27272a', accent: '#f59e0b', visor: true, voice: 170 },
+    TORNADO:        { name: 'TORNADO',        side: 'left',   head: '#cbd5e1', torso: '#0e7490', accent: '#67e8f9', visor: true, voice: 215 },
+    NEO_HACKER:     { name: 'NEO HACKER',     side: 'left',   head: '#1a1a2e', torso: '#9333ea', accent: '#ff2e93', visor: true, voice: 410 },
+    LASER_GUARD:    { name: 'LASER GUARD',    side: 'left',   head: '#ffb3c1', torso: '#a4133c', accent: '#ff4d6d', visor: true, voice: 300 },
+    SAMURAI:        { name: 'SAMURAI',        side: 'left',   head: '#0f172a', torso: '#0284c7', accent: '#00f5d4', visor: true, voice: 250 },
+    CORRUPT_ADMIN:  { name: 'CORRUPT ADMIN',  side: 'left',   head: '#1a0a0c', torso: '#990000', accent: '#ff3b00', visor: true, voice: 220 },
+    SHADOW:         { name: 'SHADOW',         side: 'left',   head: '#18181b', torso: '#881337', accent: '#ff2e93', visor: true, voice: 290 },
+    STAR_TITAN:     { name: 'STAR TITAN',     side: 'left',   head: '#f8fafc', torso: '#4361ee', accent: '#f72585', visor: true, voice: 205 },
+    OMEGA_OVERLORD: { name: 'Ω OVERLORD',     side: 'left',   head: '#ffffff', torso: '#2a004d', accent: '#ffd60a', visor: true, voice: 180 },
+    NULL_GOD:       { name: 'NULL GOD',       side: 'left',   head: '#000000', torso: '#111122', accent: '#00f0ff', visor: true, voice: 160 },
+    RED_EXE:        { name: 'RED EXE',        side: 'left',   head: '#120000', torso: '#7a0000', accent: '#ff1e1e', visor: true, voice: 150 },
+    SAW_TERMINAL:   { name: 'SAW TERMINAL',   side: 'left',   head: '#ffffff', torso: '#0a0a0a', accent: '#ff003c', visor: true, voice: 230 },
+    APEX_ARCHITECT: { name: 'APEX ARCHITECT', side: 'left',   head: '#ffd60a', torso: '#120026', accent: '#ff0099', visor: true, voice: 140 }
+  };
+
+  const STORY_WEEKS = [
+    {
+      id: 'week1_city',
+      tag: 'WEEK 1',
+      title: 'シティの異変',
+      subtitle: 'BLOX CITY',
+      difficulty: 'EASY',
+      accent: '#19ff6c',
+      desc: '平和なBlox Cityの音楽祭に赤いノイズが走る！ DJ NOOB、CHEF BLOX、NEON RUNNERと戦い、消えた『ゴールデン・コア』の行方を追え。',
+      stages: [
+        {
+          songId: 'blox_street',
+          lines: [
+            { who: 'SYSTEM', text: '【プロローグ】全サーバーを音でつなぐ宝珠『ゴールデン・コア』。\nある夜、謎のウイルス《APEX》によりコアは砕け散ってしまった――。' },
+            { who: 'DJ_NOOB', text: 'ヘーイ！ 今夜はBLOX STREETの音楽祭だぜ！\n……おっと、スピーカーから変な赤いノイズが出てるな？' },
+            { who: 'YOU', text: '（……なんだか街のBGMが暴走しかけてる。マイクで調子を取り戻させよう！）' },
+            { who: 'DJ_NOOB', text: 'よし、まずは景気づけに1曲バトルしようぜ！\nオレのビートについてこいよ！' }
+          ]
+        },
+        {
+          songId: 'pizza_dash',
+          lines: [
+            { who: 'DJ_NOOB', text: 'サンキュー！ 音のノリが戻ってきたぜ！\nでもピザ屋の方でCHEF BLOXが騒いでるらしいんだ！' },
+            { who: 'CHEF_BLOX', text: 'ボンジョルノーー！ オーブンから赤い光が吹き出して\nピザが勝手にビートを刻み始めたんだよーっ！！' },
+            { who: 'YOU', text: '（これもコアの破片のせいだ！ リズムを合わせて鎮めないと！）' },
+            { who: 'CHEF_BLOX', text: '焼きたての高速オーダー、全部さばいてみせろーっ！' }
+          ]
+        },
+        {
+          songId: 'speed_run_4',
+          lines: [
+            { who: 'NEON_RUNNER', text: 'そこまでだ！ さっきから街じゅうで音が跳ね上がってる。\nお前が犯人じゃないってなら、スピードで証明してみろ！' },
+            { who: 'YOU', text: '（ネオンのゲートがすぐそこだ……！ ここで勝負して街の外へ出よう！）' },
+            { who: 'NEON_RUNNER', text: 'よしっ！ 3・2・1でフルダッシュだ！！' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'NEON_RUNNER', text: 'ハァ……ハァ……参ったよ！ お前、本当にすごいリズム感だな！' },
+        { who: 'NEON_RUNNER', text: 'ほら、これさっき落ちてた光るカケラだ。\n街の北にある『ESCAPE ZONE』から異常信号が出てるぞ！' },
+        { who: 'SYSTEM', text: '【コアの破片 #1 ゲット！】\n新たなエリア『WEEK 2：カオスな街と怪物』へのゲートが開いた！' }
+      ]
+    },
+    {
+      id: 'week2_escape',
+      tag: 'WEEK 2',
+      title: 'カオスな街と怪物',
+      subtitle: 'ESCAPE ZONE',
+      difficulty: 'NORMAL',
+      accent: '#ffd60a',
+      unlockByWeek: 'week1_city',
+      desc: 'サイレン鳴り響く大都市ブルックヘイブン！ 誤解した警官、影から迫る青い怪物、そしてアスレチックの王が立ちはだかる。',
+      stages: [
+        {
+          songId: 'brookhaven_beat',
+          lines: [
+            { who: 'POLICE_NOOB', text: 'ピピーッ！ そこの青い帽子のキミ、ちょっと止まりなさい！\n赤いノイズと一緒に街に入ってきた怪しいヤツだな！' },
+            { who: 'YOU', text: '（コアの破片を見せても信じてくれない……こうなったらラップで説明するしかない！）' },
+            { who: 'POLICE_NOOB', text: 'サイレンのリズムに合わせられたら、話を聞いてやろう！' }
+          ]
+        },
+        {
+          songId: 'rainbow_friends',
+          lines: [
+            { who: 'POLICE_NOOB', text: 'なるほど……ウイルスを追っていたのか！ 誤解してすまなかった！\nだが注意しろ、この先のロッカーに『青い怪物』が潜んでるぞ！' },
+            { who: 'BLUE', text: '……グルルル……オイシイ……リズミカルナ……オトガ……スル……' },
+            { who: 'YOU', text: '（ゾクッ……でもビビってるヒマはない！ マイクを構えて押し切るぞ！）' }
+          ]
+        },
+        {
+          songId: 'obby_rush',
+          lines: [
+            { who: 'OBBY_KING', text: 'ガハハハ！ ここまで来るとはやるじゃないか！\nだが、この空のアスレチック橋はオレ様の縄張りだ！' },
+            { who: 'OBBY_KING', text: 'コアの破片が欲しけりゃ、一段もミスらずに最後まで飛び越えてみな！' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'OBBY_KING', text: 'ぐぬぬ……オレ様のオビー・リズムを攻略するとはな！' },
+        { who: 'OBBY_KING', text: 'いいだろう、破片を預けるぜ。\nさっき呪われたホテルの方から黒い稲妻が走ってた……気をつけろよ！' },
+        { who: 'SYSTEM', text: '【コアの破片 #2 ゲット！】\n嵐が渦巻く『WEEK 3：嵐と脱出劇』が解放された！' }
+      ]
+    },
+    {
+      id: 'week3_danger',
+      tag: 'WEEK 3',
+      title: '嵐と脱出劇',
+      subtitle: 'DANGER SECTOR',
+      difficulty: 'HARD',
+      accent: '#f59e0b',
+      unlockByWeek: 'week2_escape',
+      desc: '明滅する廊下を駆ける影、丸鋸を巻き上げる巨大竜巻、そして裏から糸を追うハッカー！ いよいよ危険地帯の突破戦が始まる。',
+      stages: [
+        {
+          songId: 'doors_escape',
+          lines: [
+            { who: 'SYSTEM', text: '……カチッ。廊下の照明が激しく明滅し始めた！\n遠くから耳鳴りのような轟音が迫ってくる――！' },
+            { who: 'RUSH', text: 'ゴォォォォ……！ カクレロ……ニゲロ……！\nコノドアノサキニハ……イケナイゾ……！' },
+            { who: 'YOU', text: '（速い！ でも逃げないで、この高速ビートに正面からぶつかろう！）' }
+          ]
+        },
+        {
+          songId: 'natural_disaster',
+          lines: [
+            { who: 'TORNADO', text: 'ゴオオオオッ！ ドアを抜けても安心するなァ！\n空ごと吹き飛ばす嵐のステージへようこそ！' },
+            { who: 'SYSTEM', text: '【ヒント】このステージでは『丸鋸』が飛んでくる！\n警告が鳴ったら SPACEキー（または画面の上をタップ）でジャンプ回避だ！' },
+            { who: 'TORNADO', text: 'リズムも丸鋸も両方かわしてみせろォォッ！！' }
+          ]
+        },
+        {
+          songId: 'neo_funk',
+          lines: [
+            { who: 'NEO_HACKER', text: '……お見事だね。まさか嵐までマイク1本で抜けるとは。' },
+            { who: 'NEO_HACKER', text: '僕はウイルス《APEX》の座標を追っている。君が本当にコアを取り戻せる器か、\n僕のフルパワー・ファンクでテストさせてもらうよ！' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'NEO_HACKER', text: '解析完了……君なら、本当に世界を救えるかもしれない。' },
+        { who: 'NEO_HACKER', text: 'ウイルスの発信源は、ここから先の『紅蓮の塔』――そしてそのさらに奥だ。\n赤黒い×印のダメージノーツには絶対触れるなよ！' },
+        { who: 'SYSTEM', text: '【コアの破片 #3 ゲット！】\n鬼難易度の決闘場『WEEK 4：紅蓮の塔と決闘場』が解放された！' }
+      ]
+    },
+    {
+      id: 'week4_oni',
+      tag: 'WEEK 4',
+      title: '紅蓮の塔と決闘場',
+      subtitle: 'ONI ARENA',
+      difficulty: '鬼 ONI',
+      accent: '#ff3b00',
+      unlockByWeek: 'week3_danger',
+      desc: '赤黒ダメージノーツが混じる灼熱の塔、2連丸鋸が襲う電脳道場、そして暴走した管理者との死闘！ ここからは本物の鬼ステージだ。',
+      stages: [
+        {
+          songId: 'tower_of_hell',
+          lines: [
+            { who: 'LASER_GUARD', text: '警告。ここは最上階へ続く『HELL TOWER』。\n不法侵入者は赤黒のトラップ・ノーツで排除する。' },
+            { who: 'SYSTEM', text: '【ヒント】赤黒の『×マーク』ノーツは叩くと大ダメージ！\n叩かずにそのままやり過ごそう！' },
+            { who: 'LASER_GUARD', text: '耐えられるか、鬼のレーザー・リズムに！' }
+          ]
+        },
+        {
+          songId: 'blade_ball',
+          lines: [
+            { who: 'SAMURAI', text: '見事なり、塔を越えし挑戦者よ。\n我が刃は2連撃――一度かわしただけで油断すれば斬り裂かれよう。' },
+            { who: 'SYSTEM', text: '【ヒント】『DOUBLE SAW ×2』は2回連続で飛んでくる！\nタイミングを合わせて2回ジャンプ回避しよう！' },
+            { who: 'SAMURAI', text: 'いざ、尋常に……パリィ勝負！！' }
+          ]
+        },
+        {
+          songId: 'error_404_obby',
+          lines: [
+            { who: 'CORRUPT_ADMIN', text: 'E-E-ERROR 404…！ システム権限ガ……乗っ取ラレル……！\nコノ先ヘハ行カセナイ……強制シャットダウン……実行！！' },
+            { who: 'YOU', text: '（管理人までウイルスに操られてる！ 思いきり歌って正気に戻そう！）' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'CORRUPT_ADMIN', text: 'ハッ……！ 頭の中のノイズが消えた……！\nありがとう、キミが僕を救ってくれたんだね！' },
+        { who: 'CORRUPT_ADMIN', text: '大変だ……ウイルスの本体は地上を離れて\n『闇の銀河（URA GALAXY）』へ逃げてしまった！！' },
+        { who: 'SYSTEM', text: '【コアの破片 #4 ゲット！】\n裏鬼領域『WEEK 5：闇の銀河と裏の支配者』が解放された！' }
+      ]
+    },
+    {
+      id: 'week5_ura',
+      tag: 'WEEK 5',
+      title: '闇の銀河と裏の支配者',
+      subtitle: 'URA GALAXY',
+      difficulty: '裏鬼 URA',
+      accent: '#b14dff',
+      unlockByWeek: 'week4_oni',
+      desc: 'HPゲージを押し戻してくる刺客、銀河を守る巨神、そして裏鬼の魔王Ω OVERLORD！ すべてのギミックが君に襲いかかる。',
+      stages: [
+        {
+          songId: 'murder_mystery',
+          lines: [
+            { who: 'SHADOW', text: '……クスクス。ようこそ、真夜中のサーバーへ。\n俺が歌うたび、お前の体力ゲージごと削り取ってやるよ。' },
+            { who: 'SYSTEM', text: '【警告】敵のターンにHPゲージを押し戻される『ゲージ押し』発生！\n自分のターンで正確に叩き返せ！' }
+          ]
+        },
+        {
+          songId: 'blox_galaxy',
+          lines: [
+            { who: 'STAR_TITAN', text: 'ワレハ銀河のコアを守る星界の巨神……。\nダメージノーツ、2連丸鋸、ゲージ押し――その全てを超える覚悟はあるか！' },
+            { who: 'YOU', text: '（星が砕けるほどの音圧……！ でも絶対に引かない！）' }
+          ]
+        },
+        {
+          songId: 'glitch_overlord',
+          lines: [
+            { who: 'OMEGA_OVERLORD', text: '……とうとう玉座まで辿り着いたか、ちっぽけなプレイヤーよ。\nこの世界はバグとノイズで書き換えられる。抵抗は無意味だ！' },
+            { who: 'OMEGA_OVERLORD', text: '見せてみよ……お前の音が、Ω（オメガ）の絶望を超える瞬間を！！' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'OMEGA_OVERLORD', text: '馬鹿な……この余のバグ波動が……かき消されたとでも言うのか……！' },
+        { who: 'SYSTEM', text: 'Ω OVERLORDが光となって砕け散った――その瞬間、\n空間の奥に真っ黒な亀裂『THE VOID（裏ステージ）』が口を開けた！' },
+        { who: 'SYSTEM', text: '【コアの破片 #5 ゲット！ ＆ フリープレイ『TRUE VOID』解放！】\n禁断の章『WEEK 6：虚無の終着点』が解放された！' }
+      ]
+    },
+    {
+      id: 'week6_void',
+      tag: 'WEEK 6',
+      title: '虚無の終着点',
+      subtitle: 'THE VOID',
+      difficulty: '裏/裏裏/裏裏裏',
+      accent: '#00f0ff',
+      unlockByWeek: 'week5_ura',
+      unlockBySong: 'glitch_overlord',
+      desc: '音も光も消えかけた削除領域。NULL GOD、RED EXE、SAW TERMINAL――3体の処刑プログラムを突破し、黒幕を引きずり出せ！',
+      stages: [
+        {
+          songId: 'true_void',
+          lines: [
+            { who: 'NULL_GOD', text: '……ココハ……何モナイ……空白（NULL）……。\nオマエノ存在モ……データモ……コノ場デ消去スル……。' },
+            { who: 'YOU', text: '（音が吸い込まれていく……！ 僕だけのビートをここに刻み込むんだ！）' }
+          ]
+        },
+        {
+          songId: 'deletion_core',
+          lines: [
+            { who: 'RED_EXE', text: 'NULLを突破しただと？ 面白い……ならばボクの『RED EXE』で\nすべてのノーツを真っ赤な呪いに染め上げてやろう！' },
+            { who: 'RED_EXE', text: '×マークを見落としたら、一瞬でデータ削除だぞッ！！' }
+          ]
+        },
+        {
+          songId: 'terminal_del',
+          lines: [
+            { who: 'SAW_TERMINAL', text: '最終防衛プロトコル起動。コードネーム《TERMINAL // DEL》。\nあらゆる音、あらゆる希望を、この高速回転鋸で切り刻む！' },
+            { who: 'SAW_TERMINAL', text: '――全削除（DELETE ALL）、開始！！' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'SAW_TERMINAL', text: '……防衛プロトコル……崩壊……。\nコアは……まだ……この奥で……呼んで……いる……。' },
+        { who: 'SYSTEM', text: 'すべての削除プログラムが沈黙した――。\nしかし、金色の稲妻と虹色のノイズが虚無を引き裂き、最後の影が姿を現す！' },
+        { who: 'APEX_ARCHITECT', text: 'フハハハハ！ ここまで来るとは賞賛に値するぞ、プレイヤー！\nさあ、最後のステージへ上がってこい――《OVERDRIVE // EX》だ！！' },
+        { who: 'SYSTEM', text: '🌟 【最終章『FINAL EPISODE』出現！！】\n＆ フリープレイに SPECIAL『OVERDRIVE // EX』が解放された！！' }
+      ]
+    },
+    {
+      id: 'final_episode',
+      tag: 'FINAL',
+      title: 'OVERDRIVE // EX',
+      subtitle: 'TRUE FINALE',
+      difficulty: 'SPECIAL',
+      accent: '#ffd60a',
+      isFinal: true,
+      specialOnly: true,
+      unlockByWeek: 'week6_void',
+      unlockBySong: 'terminal_del',
+      desc: 'すべての異変の黒幕『APEX ARCHITECT』との最終決戦！ 2連丸鋸・ダメージノーツ・ゲージ押し――その全部を超えてRobloxに音を取り戻せ！',
+      stages: [
+        {
+          songId: 'special_finale',
+          lines: [
+            { who: 'APEX_ARCHITECT', text: 'よく辿り着いた。ボクこそがサーバーを書き換えた設計者、\n《APEX ARCHITECT》だ！' },
+            { who: 'APEX_ARCHITECT', text: '世界は静寂の方が美しいと思ったのに、君の音はしつこく響き続ける。\nならばこの最高出力――BPM248の《OVERDRIVE // EX》で決着をつけよう！' },
+            { who: 'YOU', text: '（DJ NOOB、CHEF BLOX、NEON RUNNER、みんながくれた破片が熱く輝いてる……！\nこれが僕たちの――全力のアンコールだっ！！）' }
+          ]
+        }
+      ],
+      outro: [
+        { who: 'APEX_ARCHITECT', text: '……眩しい……！ こんなにも鮮やかなノイズ――いや、音楽があったのか……！\n僕の敗北だ。ゴールデン・コアは……君に返すよ。' },
+        { who: 'SYSTEM', text: '黄金のコアがまばゆく輝き、すべてのサーバーへ光の波が広がっていく――！' },
+        { who: 'DJ_NOOB', text: 'ヤッタァァァ！ 街じゅうのスピーカーが復活したぜー！！\n今夜からずっと最高の音楽祭だっ！' },
+        { who: 'NEON_RUNNER', text: '全サーバーがまたひとつに繋がったな！ 君は本当に伝説のビートマスターだよ！' },
+        { who: 'YOU', text: '（……よしっ！ まだまだリズムバトルは続いていく。これからも楽しく歌い続けよう！）' },
+        { who: 'SYSTEM', text: '🏆 CONGRATULATIONS!!\n『BLOX FUNKIN\'』ストーリーモード完全クリア！！ プレイありがとう！！' }
+      ]
+    }
+  ];
+
+  // Story runtime state
+  let selectedWeekIdx = 0;
+  let storyMode = false;
+  let storyWeekIdx = 0;
+  let storyStageIdx = 0;
+  let storyAssist = false;
+  try { storyAssist = localStorage.getItem('blox_funkin_story_assist') === '1'; } catch {}
+  let storyWeekTotals = { score: 0, accSum: 0, count: 0, maxCombo: 0 };
+
+  // Cutscene state
+  let cutsceneLines = [];
+  let cutsceneLineIdx = 0;
+  let cutsceneCharIdx = 0;
+  let cutsceneTypeTimer = 0;
+  let cutsceneTypingDone = false;
+  let cutsceneOnComplete = null;
+  let cutsceneBadgeText = '';
   let selectedSongIdx = 0;
   let currentSong = SONGS[0];
   let downscroll = true;
@@ -1237,6 +2468,17 @@
   // Audio scheduler
   let audioCtx = null;
   let masterGain = null;
+  let bgmGain = null;
+  let menuBgmPlaying = false;
+  let menuBgmWaitingGesture = false;
+  let menuBgmUserPaused = false;
+  let menuBgmSong = SONGS[0]; // 初期曲は最初のEASY『BLOX STREET』
+  let menuBgmVolume = 0.54;
+  let menuBgmStartTime = 0;
+  let menuBgmNextStep = 0;
+  let menuBgmStepDur = 0;
+  let menuBgmLastBeat = -1;
+  let menuGestureAttached = false;
   let nextScheduledStep = 0;
   let stepDuration = 0;
   let rafId = null;
@@ -1327,8 +2569,10 @@
     return 440 * Math.pow(2, (m - 69) / 12);
   }
 
-  function playKick(t) {
+  function playKick(t, dest = null) {
     if (!audioCtx || muted) return;
+    const out = dest || masterGain;
+    if (!out) return;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = 'sine';
@@ -1336,12 +2580,14 @@
     osc.frequency.exponentialRampToValueAtTime(42, t + 0.13);
     g.gain.setValueAtTime(0.65, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-    osc.connect(g); g.connect(masterGain);
+    osc.connect(g); g.connect(out);
     osc.start(t); osc.stop(t + 0.19);
   }
 
-  function playSnare(t) {
+  function playSnare(t, dest = null) {
     if (!audioCtx || muted) return;
+    const out = dest || masterGain;
+    if (!out) return;
     const bufferSize = audioCtx.sampleRate * 0.12;
     const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -1354,7 +2600,7 @@
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.28, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-    noise.connect(filter); filter.connect(g); g.connect(masterGain);
+    noise.connect(filter); filter.connect(g); g.connect(out);
     noise.start(t); noise.stop(t + 0.12);
 
     const osc = audioCtx.createOscillator();
@@ -1364,12 +2610,14 @@
     osc.frequency.exponentialRampToValueAtTime(100, t + 0.08);
     g2.gain.setValueAtTime(0.22, t);
     g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-    osc.connect(g2); g2.connect(masterGain);
+    osc.connect(g2); g2.connect(out);
     osc.start(t); osc.stop(t + 0.1);
   }
 
-  function playHat(t, accent = false) {
+  function playHat(t, accent = false, dest = null) {
     if (!audioCtx || muted) return;
+    const out = dest || masterGain;
+    if (!out) return;
     const bufferSize = audioCtx.sampleRate * 0.04;
     const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -1382,12 +2630,14 @@
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(accent ? 0.12 : 0.06, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
-    src.connect(filter); filter.connect(g); g.connect(masterGain);
+    src.connect(filter); filter.connect(g); g.connect(out);
     src.start(t); src.stop(t + 0.04);
   }
 
-  function playBass(t, midi, dur) {
+  function playBass(t, midi, dur, dest = null) {
     if (!audioCtx || muted) return;
+    const out = dest || masterGain;
+    if (!out) return;
     const osc = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
@@ -1398,12 +2648,14 @@
     filter.frequency.exponentialRampToValueAtTime(180, t + dur);
     g.gain.setValueAtTime(0.2, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(filter); filter.connect(g); g.connect(masterGain);
+    osc.connect(filter); filter.connect(g); g.connect(out);
     osc.start(t); osc.stop(t + dur + 0.02);
   }
 
-  function playVocal(t, midi, dur, isPlayer) {
+  function playVocal(t, midi, dur, isPlayer, dest = null) {
     if (!audioCtx || muted) return;
+    const out = dest || masterGain;
+    if (!out) return;
     const osc = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
@@ -1417,7 +2669,7 @@
     g.gain.setValueAtTime(0.001, t);
     g.gain.linearRampToValueAtTime(isPlayer ? 0.16 : 0.15, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.08, dur));
-    osc.connect(filter); filter.connect(g); g.connect(masterGain);
+    osc.connect(filter); filter.connect(g); g.connect(out);
     osc.start(t); osc.stop(t + Math.max(0.1, dur + 0.02));
   }
 
@@ -1519,6 +2771,214 @@
 
       nextScheduledStep++;
     }
+  }
+
+  // ==================== MENU BGM (最初のEASY曲ループ再生) & VOICE ====================
+  function isMenuBgmState() {
+    return gameState === 'menu' || gameState === 'story' || gameState === 'freeplay' ||
+      gameState === 'lab' || gameState === 'cutscene' || gameState === 'storyClear';
+  }
+
+  function updateBgmPill() {
+    const pill = document.getElementById('bgmPill');
+    const txt = document.getElementById('bgmPillText');
+    const fpLabel = document.getElementById('freeplayNowPlaying');
+    const title = (menuBgmSong && menuBgmSong.title) ? menuBgmSong.title : 'BLOX STREET';
+    const diff = (menuBgmSong && menuBgmSong.difficulty) ? menuBgmSong.difficulty : 'EASY';
+    if (fpLabel) {
+      fpLabel.textContent = `♪ PREVIEW: ${title} (${diff})`;
+    }
+    if (!pill || !txt) return;
+    pill.classList.remove('waiting', 'playing');
+    if (muted || menuBgmUserPaused) {
+      txt.textContent = `🔇 BGM OFF: ${title}（タップでON）`;
+    } else if (menuBgmWaitingGesture || !audioCtx || audioCtx.state === 'suspended') {
+      pill.classList.add('waiting');
+      txt.textContent = `♪ BGM: ${title}（画面タップで再生）`;
+    } else if (menuBgmPlaying) {
+      pill.classList.add('playing');
+      txt.textContent = `♪ BGM: ${title}（${diff}）`;
+    } else {
+      txt.textContent = `♪ BGM: ${title}`;
+    }
+  }
+
+  function stopMenuBgm() {
+    menuBgmPlaying = false;
+    menuBgmLastBeat = -1;
+    if (bgmGain && audioCtx) {
+      try {
+        const t = audioCtx.currentTime;
+        bgmGain.gain.cancelScheduledValues(t);
+        bgmGain.gain.setTargetAtTime(0.0001, t, 0.02);
+        const oldGain = bgmGain;
+        setTimeout(() => { try { oldGain.disconnect(); } catch {} }, 140);
+      } catch {}
+    }
+    bgmGain = null;
+    menuBgmNextStep = 0;
+    updateBgmPill();
+  }
+
+  function attachMenuGestureUnlock() {
+    if (menuGestureAttached) return;
+    menuGestureAttached = true;
+    const onFirstGesture = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('#muteBtn')) return;
+      if (muted || menuBgmUserPaused || !isMenuBgmState()) return;
+      ensureAudio();
+      if (audioCtx) {
+        const launch = () => {
+          if (muted || menuBgmUserPaused || !isMenuBgmState()) return;
+          menuBgmWaitingGesture = false;
+          startMenuBgm(menuBgmSong || SONGS[0], menuBgmVolume);
+        };
+        if (audioCtx.state === 'running') {
+          launch();
+        } else {
+          audioCtx.resume().then(launch).catch(() => {});
+        }
+      }
+      if (audioCtx && audioCtx.state === 'running') {
+        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => {
+          window.removeEventListener(ev, onFirstGesture, true);
+        });
+        menuGestureAttached = false;
+      }
+    };
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => {
+      window.addEventListener(ev, onFirstGesture, true);
+    });
+  }
+
+  function startMenuBgm(song = SONGS[0], targetVol = 0.54) {
+    const chosen = song || SONGS[0];
+    menuBgmSong = chosen;
+    menuBgmVolume = targetVol;
+    if (!isMenuBgmState() || muted || menuBgmUserPaused) {
+      stopMenuBgm();
+      return;
+    }
+    ensureAudio();
+    if (!audioCtx || audioCtx.state !== 'running') {
+      menuBgmWaitingGesture = true;
+      attachMenuGestureUnlock();
+      updateBgmPill();
+      return;
+    }
+    menuBgmWaitingGesture = false;
+    // 同じ曲ならシームレスに音量だけ合わせる
+    if (menuBgmPlaying && bgmGain && bgmGain._songId === chosen.id) {
+      try {
+        const t = audioCtx.currentTime;
+        bgmGain.gain.cancelScheduledValues(t);
+        bgmGain.gain.setTargetAtTime(targetVol, t, 0.08);
+      } catch {}
+      updateBgmPill();
+      return;
+    }
+    stopMenuBgm();
+    bgmGain = audioCtx.createGain();
+    bgmGain.gain.value = targetVol;
+    bgmGain._songId = chosen.id;
+    bgmGain.connect(masterGain);
+    menuBgmStartTime = audioCtx.currentTime + 0.05;
+    menuBgmNextStep = 0;
+    menuBgmLastBeat = -1;
+    menuBgmPlaying = true;
+    scheduleMenuBgm();
+    updateBgmPill();
+  }
+
+  function scheduleMenuBgm() {
+    if (!menuBgmPlaying || !audioCtx || !bgmGain || muted || !isMenuBgmState()) return;
+    if (audioCtx.state !== 'running' || document.hidden) return;
+    const song = menuBgmSong || SONGS[0];
+    const beatDur = 60 / song.bpm;
+    menuBgmStepDur = beatDur / 4;
+    const totalSteps = song.measures * 16;
+    const lookAhead = 0.2;
+    const dirPitchOffsets = [-3, 0, 2, 5];
+
+    let guard = 0;
+    while (guard++ < 24) {
+      const stepTime = menuBgmStartTime + menuBgmNextStep * menuBgmStepDur;
+      if (stepTime < audioCtx.currentTime - 0.14) {
+        menuBgmStartTime = audioCtx.currentTime + 0.05;
+        menuBgmNextStep = 0;
+        break;
+      }
+      if (stepTime > audioCtx.currentTime + lookAhead) break;
+
+      const s = menuBgmNextStep % 16;
+      const m = Math.floor(menuBgmNextStep / 16);
+      const isExtreme = song.glitch && song.glitch > 0;
+
+      if (s === 0 || s === 8 || (s === 10 && song.id !== 'blox_street') || (isExtreme && (s === 6 || s === 14))) {
+        playKick(stepTime, bgmGain);
+      }
+      if (s === 4 || s === 12 || (song.glitch >= 1 && s === 15)) {
+        playSnare(stepTime, bgmGain);
+      }
+      if (s % 2 === 0 || isExtreme) {
+        playHat(stepTime, s % 4 === 2 || (isExtreme && s % 2 === 1), bgmGain);
+      }
+      if (s % 4 === 0) {
+        const bassMidi = song.bassLine[m % song.bassLine.length];
+        playBass(stepTime, bassMidi, beatDur * 0.85, bgmGain);
+      }
+
+      // ★ ボーカルメロディも一緒に流して『BLOX STREET』そのままの雰囲気に！
+      const pattern = song.patterns[Math.floor(m / 2) % song.patterns.length];
+      const baseLead = song.leadNotes[m % song.leadNotes.length];
+      const isPlayerTurn = (m % 2 === 1);
+      for (const entry of pattern) {
+        const [offset, dir, sustainBeats, isDanger] = entry;
+        if (isDanger) continue;
+        if (Math.round(offset * 4) === s) {
+          const sustain = (sustainBeats || 0) * beatDur;
+          const notePitch = baseLead + dirPitchOffsets[dir];
+          playVocal(stepTime, notePitch, Math.max(0.14, sustain + 0.14), isPlayerTurn, bgmGain);
+        }
+      }
+
+      menuBgmNextStep++;
+      if (menuBgmNextStep >= totalSteps) {
+        menuBgmStartTime += totalSteps * menuBgmStepDur;
+        menuBgmNextStep = 0;
+      }
+    }
+  }
+
+  function playVoiceBlip(freq = 380) {
+    if (!audioCtx || muted || audioCtx.state !== 'running') return;
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'square';
+    const f = freq * (0.94 + Math.random() * 0.14);
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.055, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t); osc.stop(t + 0.05);
+  }
+
+  function playFanfare(isGrand = false) {
+    if (!audioCtx || muted || audioCtx.state !== 'running') return;
+    const t = audioCtx.currentTime;
+    const notesSeq = isGrand ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+    notesSeq.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      const st = t + idx * 0.085;
+      osc.frequency.setValueAtTime(f, st);
+      g.gain.setValueAtTime(0.18, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + (idx === notesSeq.length - 1 ? 0.55 : 0.2));
+      osc.connect(g); g.connect(masterGain);
+      osc.start(st); osc.stop(st + (idx === notesSeq.length - 1 ? 0.56 : 0.22));
+    });
   }
 
   // ==================== CHART BUILDER ====================
@@ -1717,14 +3177,417 @@
           return;
         }
         selectedSongIdx = idx;
+        currentSong = SONGS[idx];
+        menuBgmUserPaused = false;
+        if (gameState === 'freeplay') {
+          startMenuBgm(SONGS[idx], 0.52);
+        }
         renderSongGrid();
       });
       grid.appendChild(card);
     });
   }
 
+  function isStoryWeekCleared(weekId) {
+    try { return localStorage.getItem('blox_funkin_story_cleared_' + weekId) === '1'; } catch { return false; }
+  }
+  function setStoryWeekCleared(weekId) {
+    try { localStorage.setItem('blox_funkin_story_cleared_' + weekId, '1'); } catch {}
+  }
+  function loadStoryWeekBest(weekId) {
+    try {
+      const raw = localStorage.getItem('blox_funkin_story_best_' + weekId);
+      return raw ? JSON.parse(raw) : { score: 0, rank: '-' };
+    } catch { return { score: 0, rank: '-' }; }
+  }
+  function saveStoryWeekBest(weekId, sc, rank) {
+    try {
+      const prev = loadStoryWeekBest(weekId);
+      if (sc > prev.score) {
+        const next = { score: sc, rank };
+        localStorage.setItem('blox_funkin_story_best_' + weekId, JSON.stringify(next));
+        return next;
+      }
+      return prev;
+    } catch { return { score: sc, rank }; }
+  }
+  function isStoryWeekUnlocked(week) {
+    if (!week.unlockByWeek && !week.unlockBySong) return true;
+    if (week.unlockByWeek && isStoryWeekCleared(week.unlockByWeek)) return true;
+    if (week.unlockBySong) {
+      const s = SONGS.find((x) => x.id === week.unlockBySong);
+      if (s && isSongUnlocked(s)) return true;
+    }
+    if (week.isFinal) {
+      const sp = SONGS.find((x) => x.id === 'special_finale');
+      if (sp && isSongUnlocked(sp)) return true;
+    }
+    return false;
+  }
+  function updateModeMenuLabels() {
+    const finalWeek = STORY_WEEKS.find((w) => w.isFinal);
+    const hasFinal = finalWeek && isStoryWeekUnlocked(finalWeek);
+    const clearedCnt = STORY_WEEKS.filter((w) => (!w.specialOnly || hasFinal) && isStoryWeekCleared(w.id)).length;
+    const totalWeeks = hasFinal ? STORY_WEEKS.length : (STORY_WEEKS.length - 1);
+    const stSub = document.getElementById('storyModeBtnSub');
+    if (stSub) {
+      stSub.textContent = hasFinal
+        ? `最終章出現中！ CLEAR ${clearedCnt}/${totalWeeks}`
+        : `消えたコアを取り戻せ！ CLEAR ${clearedCnt}/${totalWeeks}`;
+    }
+    const unlockedSongs = SONGS.filter((s) => !s.specialOnly || isSongUnlocked(s)).length;
+    const fpSub = document.getElementById('freeplayModeBtnSub');
+    if (fpSub) {
+      fpSub.textContent = `好きな曲を自由にバトル！ 全${unlockedSongs}曲`;
+    }
+    const assistBtn = document.getElementById('storyAssistBtn');
+    if (assistBtn) {
+      assistBtn.classList.toggle('on', storyAssist);
+      assistBtn.textContent = storyAssist ? '🛡 応援モード: ON（ダメージ軽減）' : '🛡 応援モード: OFF（本番）';
+    }
+  }
+  function renderStoryWeekGrid() {
+    const grid = document.getElementById('storyWeekGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const finalWeek = STORY_WEEKS.find((w) => w.isFinal);
+    const hasFinal = finalWeek && isStoryWeekUnlocked(finalWeek);
+    const clearedCnt = STORY_WEEKS.filter((w) => (!w.specialOnly || hasFinal) && isStoryWeekCleared(w.id)).length;
+    const totalWeeks = hasFinal ? STORY_WEEKS.length : (STORY_WEEKS.length - 1);
+    const progEl = document.getElementById('storyProgressText');
+    if (progEl) progEl.textContent = `CLEAR: ${clearedCnt} / ${totalWeeks}`;
+
+    if (!isStoryWeekUnlocked(STORY_WEEKS[selectedWeekIdx])) {
+      selectedWeekIdx = 0;
+    }
+
+    STORY_WEEKS.forEach((week, idx) => {
+      const unlocked = isStoryWeekUnlocked(week);
+      if (week.specialOnly && !unlocked) return;
+      const cleared = isStoryWeekCleared(week.id);
+      const best = loadStoryWeekBest(week.id);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'story-week-card'
+        + (week.isFinal ? ' week-final' : '')
+        + (!unlocked ? ' locked' : '')
+        + (idx === selectedWeekIdx && unlocked ? ' selected' : '');
+      card.style.setProperty('--week-accent', week.accent);
+
+      if (unlocked) {
+        const songChips = week.stages.map((st, sIdx) => {
+          const song = SONGS.find((x) => x.id === st.songId);
+          return `<span class="week-song-chip">${sIdx + 1}. ${song ? song.title : st.songId}</span>`;
+        }).join('');
+        card.innerHTML = `
+          <div class="week-head-row">
+            <span class="week-tag">${week.tag} / ${week.difficulty}</span>
+            ${cleared ? '<span class="week-clear-pill">✓ CLEAR</span>' : ''}
+          </div>
+          <div class="week-title">${week.title}</div>
+          <div class="week-desc">${week.desc}</div>
+          <div class="week-songs-row">${songChips}</div>
+          <div class="week-meta-row">
+            <span>${week.subtitle}</span>
+            <span>BEST: ${best.score.toLocaleString()} (${best.rank})</span>
+          </div>
+        `;
+      } else {
+        const prevWeek = STORY_WEEKS.find((w) => w.id === week.unlockByWeek);
+        card.innerHTML = `
+          <div class="week-head-row">
+            <span class="week-tag" style="background:#3a3f5c; color:#cbd5f5;">🔒 LOCKED</span>
+          </div>
+          <div class="week-title">${week.tag}: ？？？</div>
+          <div class="week-desc">${prevWeek ? prevWeek.tag : '前の章'} クリアで解放！</div>
+          <div class="week-meta-row">
+            <span>${week.difficulty}</span>
+            <span>---</span>
+          </div>
+        `;
+      }
+
+      card.addEventListener('click', () => {
+        ensureAudio();
+        if (!unlocked) {
+          const prevWeek = STORY_WEEKS.find((w) => w.id === week.unlockByWeek);
+          showToast(`🔒 ${prevWeek ? prevWeek.tag : '前の章'}をクリアすると解放されるよ！`);
+          return;
+        }
+        selectedWeekIdx = idx;
+        const firstSong = SONGS.find((x) => x.id === week.stages[0].songId);
+        if (firstSong) {
+          currentSong = firstSong;
+          menuBgmUserPaused = false;
+          if (gameState === 'story') {
+            startMenuBgm(firstSong, 0.48);
+          }
+        }
+        renderStoryWeekGrid();
+      });
+      grid.appendChild(card);
+    });
+
+    const curWeek = STORY_WEEKS[selectedWeekIdx];
+    const selTitle = document.getElementById('storySelectedTitle');
+    const selDesc = document.getElementById('storySelectedDesc');
+    if (selTitle && curWeek) selTitle.textContent = `${curWeek.tag}: ${curWeek.title}（${curWeek.stages.length}曲）`;
+    if (selDesc && curWeek) selDesc.textContent = curWeek.desc;
+    updateModeMenuLabels();
+  }
+
+  function renderCutsceneAvatar(info) {
+    const av = document.getElementById('dialogueAvatar');
+    if (!av) return;
+    av.style.background = info.head || '#ffe047';
+    av.style.borderColor = '#fff';
+    let inner = '';
+    if (info.cap) {
+      inner += `<div class="avatar-cap" style="background:${info.cap};"></div>`;
+    }
+    if (info.visor) {
+      inner += `<div class="avatar-visor" style="border-color:${info.accent || '#00f0ff'};"></div>`;
+    } else {
+      inner += `<div class="avatar-eyes"><span></span><span></span></div>`;
+    }
+    inner += `<div class="avatar-mouth" style="background:${info.isPlayer ? '#ff4d6d' : (info.accent || '#ff4d6d')};"></div>`;
+    av.innerHTML = inner;
+  }
+
+  function applyCutsceneLine(idx) {
+    if (idx >= cutsceneLines.length) {
+      const done = cutsceneOnComplete;
+      cutsceneOnComplete = null;
+      if (done) done();
+      return;
+    }
+    cutsceneLineIdx = idx;
+    cutsceneCharIdx = 0;
+    cutsceneTypeTimer = 0;
+    cutsceneTypingDone = false;
+
+    const line = cutsceneLines[idx];
+    const sp = STORY_SPEAKERS[line.who] || STORY_SPEAKERS.SYSTEM;
+    const wrap = document.getElementById('dialogueWrap');
+    const row = document.getElementById('dialogueSpeakerRow');
+    const speakerEl = document.getElementById('dialogueSpeaker');
+    const textEl = document.getElementById('dialogueText');
+    const progEl = document.getElementById('dialogueProgress');
+    const hintEl = document.getElementById('dialogueHint');
+
+    if (wrap) wrap.style.setProperty('--speaker-accent', sp.accent || '#00f0ff');
+    if (row) {
+      row.classList.remove('side-left', 'side-right', 'side-center');
+      row.classList.add('side-' + (sp.side || 'left'));
+    }
+    renderCutsceneAvatar(sp);
+    if (speakerEl) speakerEl.textContent = sp.name;
+    if (textEl) textEl.textContent = '';
+    if (progEl) progEl.textContent = `${idx + 1} / ${cutsceneLines.length}`;
+    if (hintEl) hintEl.textContent = idx === cutsceneLines.length - 1 ? '▼ タップ / ENTER で次へ ▶' : '▼ タップ / ENTER / SPACE でつぎへ';
+
+    // 話している側のキャラを軽くジャンプ＆歌唱ポーズ！
+    if (sp.side === 'left') {
+      oppPose = { dir: Math.floor(Math.random() * 4), timer: 0.34, miss: false };
+    } else if (sp.side === 'right') {
+      bfPose = { dir: Math.floor(Math.random() * 4), timer: 0.34, miss: false };
+    }
+    playVoiceBlip(sp.voice || 380);
+  }
+
+  function startCutscene(lines, badgeText, stageSong, onComplete) {
+    clearAllInputs();
+    if (stageSong) currentSong = stageSong;
+    cutsceneLines = lines || [];
+    cutsceneBadgeText = badgeText || 'STORY';
+    cutsceneOnComplete = onComplete;
+    const badgeEl = document.getElementById('cutsceneBadge');
+    if (badgeEl) badgeEl.textContent = cutsceneBadgeText;
+    gameState = 'cutscene';
+    updateOverlayVisibility();
+    // カットシーン中はBGMを少し抑えめに流して臨場感アップ
+    startMenuBgm(stageSong || SONGS[0], 0.28);
+    if (cutsceneLines.length === 0) {
+      const done = cutsceneOnComplete;
+      cutsceneOnComplete = null;
+      if (done) done();
+      return;
+    }
+    applyCutsceneLine(0);
+  }
+
+  function advanceCutscene() {
+    if (gameState !== 'cutscene') return;
+    ensureAudio();
+    const line = cutsceneLines[cutsceneLineIdx];
+    if (!line) return;
+    if (!cutsceneTypingDone) {
+      cutsceneCharIdx = line.text.length;
+      cutsceneTypingDone = true;
+      const textEl = document.getElementById('dialogueText');
+      if (textEl) textEl.textContent = line.text;
+      return;
+    }
+    applyCutsceneLine(cutsceneLineIdx + 1);
+  }
+
+  function skipCutscene() {
+    if (gameState !== 'cutscene') return;
+    ensureAudio();
+    const done = cutsceneOnComplete;
+    cutsceneOnComplete = null;
+    if (done) done();
+  }
+
+  function startStoryWeek(weekIdx) {
+    ensureAudio();
+    const week = STORY_WEEKS[weekIdx];
+    if (!week || !isStoryWeekUnlocked(week)) {
+      showToast('🔒 前のWEEKをクリアすると解放されるよ！');
+      return;
+    }
+    storyMode = true;
+    storyWeekIdx = weekIdx;
+    storyStageIdx = 0;
+    storyWeekTotals = { score: 0, accSum: 0, count: 0, maxCombo: 0 };
+    launchStoryStageCutscene();
+  }
+
+  function launchStoryStageCutscene() {
+    const week = STORY_WEEKS[storyWeekIdx];
+    const stage = week.stages[storyStageIdx];
+    const song = SONGS.find((x) => x.id === stage.songId) || SONGS[0];
+    const badge = `${week.tag}: ${week.title} • STAGE ${storyStageIdx + 1}/${week.stages.length} — ${song.title}`;
+    startCutscene(stage.lines, badge, song, () => {
+      startStoryBattle(song);
+    });
+  }
+
+  function startStoryBattle(song) {
+    ensureAudio();
+    stopMenuBgm();
+    storyMode = true;
+    isLabStage = false;
+    practiceMode = false;
+    practiceSpeed = 1.0;
+    currentSong = song;
+    clearAllInputs();
+    notes = buildChart(currentSong);
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    health = 0.5;
+    counts = { sick: 0, good: 0, bad: 0, miss: 0 };
+    judgedText = '';
+    judgedTimer = 0;
+    lastBeatIndex = -1;
+    beatPulse = 0;
+    oppPose = { dir: -1, timer: 0 };
+    bfPose = { dir: -1, timer: 0, miss: false };
+    heldDirs = [false, false, false, false];
+    receptorFlash = [0, 0, 0, 0];
+    oppReceptorFlash = [0, 0, 0, 0];
+    particles = [];
+    dodgeTimer = 0;
+    dodgeCooldown = 0;
+    screenShake = 0;
+    gaugePushFlash = 0;
+    nextScheduledStep = 0;
+    totalPausedTime = 0;
+    currentSongTime = 0;
+    lastCountdownBeep = -1;
+    fpsCheckTimer = 0;
+    fpsFrameCount = 0;
+    gameState = 'countdown';
+    songStartAudioTime = audioCtx.currentTime + 2.1;
+    updateOverlayVisibility();
+  }
+
+  function showStoryWeekOutroAndClear() {
+    const week = STORY_WEEKS[storyWeekIdx];
+    const lastStage = week.stages[week.stages.length - 1];
+    const lastSong = SONGS.find((x) => x.id === lastStage.songId) || SONGS[0];
+    const badge = `${week.tag} ENDING — ${week.title}`;
+    startCutscene(week.outro, badge, lastSong, () => {
+      const wasCleared = isStoryWeekCleared(week.id);
+      setStoryWeekCleared(week.id);
+      // 次のWEEK / フリープレイ裏曲の解放チェック
+      const unlockMsgs = [];
+      const nextWeek = STORY_WEEKS[storyWeekIdx + 1];
+      if (nextWeek && !wasCleared) {
+        if (nextWeek.isFinal) {
+          unlockMsgs.push(`🌟 最終章『${nextWeek.tag}: ${nextWeek.title}』出現！！`);
+        } else {
+          unlockMsgs.push(`🎉 『${nextWeek.tag}: ${nextWeek.title}』解放！！`);
+        }
+      }
+      if (week.id === 'week5_ura') {
+        const tv = SONGS.find((x) => x.id === 'true_void');
+        if (tv && !isSongUnlocked(tv)) {
+          unlockSong('true_void');
+          unlockMsgs.push('フリープレイ『TRUE VOID』解放！');
+        }
+      }
+      if (week.id === 'week6_void') {
+        const sp = SONGS.find((x) => x.id === 'special_finale');
+        if (sp && !isSongUnlocked(sp)) {
+          unlockSong('special_finale');
+          unlockMsgs.push('SPECIAL『OVERDRIVE // EX』解放！');
+        }
+      }
+
+      const avgAcc = storyWeekTotals.count > 0
+        ? Math.round((storyWeekTotals.accSum / storyWeekTotals.count) * 10) / 10
+        : 100;
+      const wRank = avgAcc >= 95 ? 'S' : (avgAcc >= 88 ? 'A' : (avgAcc >= 75 ? 'B' : (avgAcc >= 60 ? 'C' : 'D')));
+      const best = saveStoryWeekBest(week.id, storyWeekTotals.score, wRank);
+
+      const rankEl = document.getElementById('storyClearRank');
+      rankEl.textContent = wRank;
+      const rankColors = { S: '#ffd60a', A: '#00f0ff', B: '#19ff6c', C: '#ff9f1c', D: '#b14dff' };
+      rankEl.style.background = rankColors[wRank] || '#ffd60a';
+      rankEl.style.color = (wRank === 'S' || wRank === 'A' || wRank === 'B') ? '#0c0d1c' : '#fff';
+
+      document.getElementById('storyClearTitle').textContent = week.isFinal
+        ? '🏆 GRAND CLEAR!! 完全制覇！'
+        : `${week.tag} CLEAR!`;
+      document.getElementById('storyClearSub').textContent = `${week.title}（${week.subtitle}）`;
+      document.getElementById('storyResScore').textContent = storyWeekTotals.score.toLocaleString();
+      document.getElementById('storyResAcc').textContent = avgAcc.toFixed(1) + '%';
+      document.getElementById('storyResCombo').textContent = storyWeekTotals.maxCombo;
+      document.getElementById('storyResBest').textContent = best.score.toLocaleString();
+
+      const uBanner = document.getElementById('storyUnlockBanner');
+      if (unlockMsgs.length > 0) {
+        uBanner.textContent = unlockMsgs.join(' ／ ');
+        uBanner.style.display = 'block';
+      } else {
+        uBanner.style.display = 'none';
+      }
+
+      const nextBtn = document.getElementById('storyNextWeekBtn');
+      if (nextWeek && isStoryWeekUnlocked(nextWeek)) {
+        nextBtn.style.display = 'inline-flex';
+        nextBtn.textContent = nextWeek.isFinal ? '🌟 最終章へ挑む！' : `▶ ${nextWeek.tag} へすすむ！`;
+      } else {
+        nextBtn.style.display = 'none';
+      }
+
+      gameState = 'storyClear';
+      updateOverlayVisibility();
+      playFanfare(Boolean(week.isFinal));
+      startMenuBgm(week.isFinal ? SONGS[0] : lastSong, 0.45);
+      renderStoryWeekGrid();
+      renderSongGrid();
+    });
+  }
+
   function updateOverlayVisibility() {
     document.getElementById('titleScreen').classList.toggle('hidden', gameState !== 'menu');
+    document.getElementById('freeplayScreen').classList.toggle('hidden', gameState !== 'freeplay');
+    document.getElementById('storyScreen').classList.toggle('hidden', gameState !== 'story');
+    document.getElementById('cutsceneScreen').classList.toggle('hidden', gameState !== 'cutscene');
+    document.getElementById('storyClearScreen').classList.toggle('hidden', gameState !== 'storyClear');
     document.getElementById('labScreen').classList.toggle('hidden', gameState !== 'lab');
     document.getElementById('pauseScreen').classList.toggle('hidden', gameState !== 'paused');
     document.getElementById('resultScreen').classList.toggle('hidden', gameState !== 'result');
@@ -1732,11 +3595,19 @@
       (gameState === 'playing' || gameState === 'countdown') ? 'inline-flex' : 'none';
     document.getElementById('speedBtn').style.display =
       (isLabStage && (gameState === 'playing' || gameState === 'countdown')) ? 'inline-flex' : 'none';
+    const backBtn = document.getElementById('backToMenuBtn');
+    if (backBtn) {
+      backBtn.textContent = storyMode ? '📖 ストーリーにもどる' : '☰ フリープレイにもどる';
+    }
+    updateModeMenuLabels();
+    updateBgmPill();
   }
 
   function startGame(fromLab = false) {
     ensureAudio();
-    if (fromLab === true || (isLabStage && gameState !== 'menu')) {
+    stopMenuBgm();
+    storyMode = false;
+    if (fromLab === true || (isLabStage && gameState !== 'menu' && gameState !== 'freeplay')) {
       isLabStage = true;
       practiceMode = (labConfig.hpMode === 'invincible');
       practiceSpeed = labConfig.speed;
@@ -1851,11 +3722,37 @@
       }
     }
 
-    document.getElementById('resultTitle').textContent = isLabStage
-      ? (cleared ? 'TRAINING CLEAR!' : 'TRAINING OVER')
-      : (cleared ? 'STAGE CLEAR!' : 'BLUE BALLED...');
+    const retryBtn = document.getElementById('retryBtn');
+    const menuBtn = document.getElementById('menuBtn');
+    if (storyMode) {
+      const week = STORY_WEEKS[storyWeekIdx];
+      const isLastStage = storyStageIdx >= week.stages.length - 1;
+      if (cleared) {
+        storyWeekTotals.score += score;
+        storyWeekTotals.accSum += acc;
+        storyWeekTotals.count += 1;
+        if (maxCombo > storyWeekTotals.maxCombo) storyWeekTotals.maxCombo = maxCombo;
+        playFanfare(isLastStage);
+        document.getElementById('resultTitle').textContent = isLastStage
+          ? `${week.tag} FINAL CLEAR!`
+          : `STAGE ${storyStageIdx + 1}/${week.stages.length} CLEAR!`;
+        retryBtn.textContent = isLastStage ? '🎬 エンディングを見る' : '▶ 次のストーリーへ';
+      } else {
+        document.getElementById('resultTitle').textContent = 'BLUE BALLED...';
+        retryBtn.textContent = '↻ この曲からリトライ';
+      }
+      document.getElementById('resultSongLabel').textContent = `${week.tag} [${storyStageIdx + 1}/${week.stages.length}] • ${currentSong.title} (${currentSong.difficulty})`;
+      menuBtn.textContent = '📖 ストーリー選択';
+    } else {
+      document.getElementById('resultTitle').textContent = isLabStage
+        ? (cleared ? 'TRAINING CLEAR!' : 'TRAINING OVER')
+        : (cleared ? 'STAGE CLEAR!' : 'BLUE BALLED...');
+      document.getElementById('resultSongLabel').textContent = `${currentSong.title} (${currentSong.difficulty})`;
+      retryBtn.textContent = '↻ もう一回';
+      menuBtn.textContent = '☰ 曲選択';
+      if (cleared) playFanfare(false);
+    }
     document.getElementById('resultTitle').style.color = cleared ? '#19ff6c' : '#ff385c';
-    document.getElementById('resultSongLabel').textContent = `${currentSong.title} (${currentSong.difficulty})`;
     const rankEl = document.getElementById('resultRank');
     rankEl.textContent = rank;
     const rankColors = { S: '#ffd60a', A: '#00f0ff', B: '#19ff6c', C: '#ff9f1c', D: '#b14dff', F: '#ff385c' };
@@ -1872,6 +3769,7 @@
     document.getElementById('resMiss').textContent = counts.miss;
 
     renderSongGrid();
+    renderStoryWeekGrid();
     updateOverlayVisibility();
   }
 
@@ -1944,7 +3842,7 @@
         score = Math.max(0, score - 250);
         combo = 0;
         counts.miss++;
-        if (!practiceMode) health = Math.max(0, health - 0.24);
+        if (!practiceMode) health = Math.max(0, health - (storyMode && storyAssist ? 0.13 : 0.24));
         bfPose = { dir, timer: 0.4, miss: true };
         screenShake = 16;
         showJudgment('DANGER!!', '#ff1e1e');
@@ -1962,14 +3860,14 @@
         score += 350;
         combo++;
         counts.sick++;
-        health = Math.min(1, health + 0.045);
+        health = Math.min(1, health + (storyMode && storyAssist ? 0.058 : 0.045));
         showJudgment('SICK!!', '#00f0ff');
         spawnParticles(rx, ry, DIRS[dir].glow, 12);
       } else if (bestDiff <= WIN_GOOD) {
         score += 200;
         combo++;
         counts.good++;
-        health = Math.min(1, health + 0.025);
+        health = Math.min(1, health + (storyMode && storyAssist ? 0.034 : 0.025));
         showJudgment('GOOD!', '#19ff6c');
         spawnParticles(rx, ry, DIRS[dir].color, 8);
       } else if (bestDiff <= WIN_BAD) {
@@ -1983,7 +3881,7 @@
         score = Math.max(0, score - 20);
         combo = 0;
         counts.miss++;
-        health = Math.max(0, health - 0.055 * (currentSong.healthPenaltyMul || 1));
+        health = Math.max(0, health - 0.055 * (currentSong.healthPenaltyMul || 1) * (storyMode && storyAssist ? 0.55 : 1));
         bfPose.miss = true;
         showJudgment('MISS', '#ff385c');
         playSfx('miss');
@@ -2043,13 +3941,24 @@
       }
       return;
     }
+    if (gameState === 'cutscene') {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        advanceCutscene();
+      }
+      return;
+    }
     if (e.code === 'Space' && gameState === 'playing') {
       e.preventDefault();
       triggerDodge();
       return;
     }
-    if (e.code === 'Enter' && gameState === 'menu') {
-      startGame();
+    if (e.code === 'Enter' && gameState === 'freeplay') {
+      startGame(false);
+      return;
+    }
+    if (e.code === 'Enter' && gameState === 'story') {
+      startStoryWeek(selectedWeekIdx);
       return;
     }
     if (e.code === 'KeyF' || e.code === 'KeyJ' || e.code === 'KeyK') {
@@ -2090,7 +3999,12 @@
   // タブ切り替えやバックグラウンド移行で押しっぱなしが残るのを防止
   window.addEventListener('blur', clearAllInputs);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearAllInputs();
+    if (document.hidden) {
+      clearAllInputs();
+    } else if (menuBgmPlaying && audioCtx && isMenuBgmState() && !muted) {
+      menuBgmStartTime = audioCtx.currentTime + 0.05;
+      menuBgmNextStep = 0;
+    }
   });
 
   /**
@@ -2283,27 +4197,199 @@
   });
 
   // Buttons
+  document.getElementById('bgmPill').addEventListener('click', (e) => {
+    e.stopPropagation();
+    ensureAudio();
+    if (muted) {
+      muted = false;
+      menuBgmUserPaused = false;
+      if (masterGain) masterGain.gain.value = 0.65;
+      document.getElementById('muteBtn').textContent = '🔊 ON';
+      startMenuBgm(menuBgmSong || SONGS[0], 0.54);
+      return;
+    }
+    if (menuBgmWaitingGesture || !audioCtx || audioCtx.state !== 'running') {
+      menuBgmUserPaused = false;
+      audioCtx.resume().then(() => startMenuBgm(menuBgmSong || SONGS[0], 0.54)).catch(() => {});
+      return;
+    }
+    if (menuBgmPlaying) {
+      menuBgmUserPaused = true;
+      stopMenuBgm();
+    } else {
+      menuBgmUserPaused = false;
+      startMenuBgm(menuBgmSong || SONGS[0], 0.54);
+    }
+  });
+  document.getElementById('openStoryBtn').addEventListener('click', () => {
+    ensureAudio();
+    storyMode = false;
+    gameState = 'story';
+    renderStoryWeekGrid();
+    const week = STORY_WEEKS[selectedWeekIdx];
+    const firstSong = week ? SONGS.find((x) => x.id === week.stages[0].songId) : SONGS[0];
+    if (firstSong) {
+      currentSong = firstSong;
+      startMenuBgm(firstSong, 0.48);
+    }
+    updateOverlayVisibility();
+  });
+  document.getElementById('closeStoryBtn').addEventListener('click', () => {
+    storyMode = false;
+    gameState = 'menu';
+    currentSong = SONGS[0];
+    startMenuBgm(SONGS[0], 0.54);
+    updateOverlayVisibility();
+  });
+  document.getElementById('storyAssistBtn').addEventListener('click', () => {
+    storyAssist = !storyAssist;
+    try { localStorage.setItem('blox_funkin_story_assist', storyAssist ? '1' : '0'); } catch {}
+    updateModeMenuLabels();
+    showToast(storyAssist ? '🛡 応援モード ON（ダメージ軽減）' : '🔥 本番モード（通常ダメージ）');
+  });
+  document.getElementById('startStoryBtn').addEventListener('click', () => {
+    startStoryWeek(selectedWeekIdx);
+  });
+  document.getElementById('openFreeplayBtn').addEventListener('click', () => {
+    ensureAudio();
+    storyMode = false;
+    gameState = 'freeplay';
+    renderSongGrid();
+    const sel = isSongUnlocked(SONGS[selectedSongIdx]) ? SONGS[selectedSongIdx] : SONGS[0];
+    currentSong = sel;
+    startMenuBgm(sel, 0.52);
+    updateOverlayVisibility();
+  });
+  document.getElementById('closeFreeplayBtn').addEventListener('click', () => {
+    storyMode = false;
+    gameState = 'menu';
+    currentSong = SONGS[0];
+    startMenuBgm(SONGS[0], 0.54);
+    updateOverlayVisibility();
+  });
+  document.getElementById('openLabFromFreeplayBtn').addEventListener('click', () => {
+    ensureAudio();
+    labReturnState = 'freeplay';
+    gameState = 'lab';
+    updateOverlayVisibility();
+  });
+  document.getElementById('cutsceneScreen').addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#cutsceneSkipBtn')) return;
+    advanceCutscene();
+  });
+  document.getElementById('cutsceneSkipBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    skipCutscene();
+  });
+  document.getElementById('storyNextWeekBtn').addEventListener('click', () => {
+    const nextIdx = storyWeekIdx + 1;
+    if (nextIdx < STORY_WEEKS.length && isStoryWeekUnlocked(STORY_WEEKS[nextIdx])) {
+      selectedWeekIdx = nextIdx;
+      startStoryWeek(nextIdx);
+    } else {
+      gameState = 'story';
+      renderStoryWeekGrid();
+      updateOverlayVisibility();
+    }
+  });
+  document.getElementById('storyBackSelectBtn').addEventListener('click', () => {
+    storyMode = false;
+    gameState = 'story';
+    renderStoryWeekGrid();
+    const week = STORY_WEEKS[selectedWeekIdx];
+    const firstSong = week ? SONGS.find((x) => x.id === week.stages[0].songId) : SONGS[0];
+    if (firstSong) {
+      currentSong = firstSong;
+      startMenuBgm(firstSong, 0.48);
+    }
+    updateOverlayVisibility();
+  });
+  document.getElementById('storyBackTitleBtn').addEventListener('click', () => {
+    storyMode = false;
+    gameState = 'menu';
+    currentSong = SONGS[0];
+    startMenuBgm(SONGS[0], 0.54);
+    updateOverlayVisibility();
+  });
+
   document.getElementById('playBtn').addEventListener('click', () => startGame(false));
   document.getElementById('pauseBtn').addEventListener('click', togglePause);
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
-  document.getElementById('restartBtn').addEventListener('click', () => startGame(isLabStage));
-  document.getElementById('retryBtn').addEventListener('click', () => startGame(isLabStage));
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    if (storyMode) {
+      startStoryBattle(currentSong);
+    } else {
+      startGame(isLabStage);
+    }
+  });
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    if (storyMode) {
+      const btnTxt = document.getElementById('retryBtn').textContent || '';
+      if (btnTxt.includes('エンディング')) {
+        showStoryWeekOutroAndClear();
+      } else if (btnTxt.includes('次のストーリー')) {
+        storyStageIdx++;
+        launchStoryStageCutscene();
+      } else {
+        startStoryBattle(currentSong);
+      }
+    } else {
+      startGame(isLabStage);
+    }
+  });
   document.getElementById('backToMenuBtn').addEventListener('click', () => {
     clearAllInputs();
-    gameState = 'menu';
-    renderSongGrid();
+    if (storyMode) {
+      storyMode = false;
+      gameState = 'story';
+      renderStoryWeekGrid();
+      const week = STORY_WEEKS[selectedWeekIdx];
+      const firstSong = week ? SONGS.find((x) => x.id === week.stages[0].songId) : SONGS[0];
+      if (firstSong) {
+        currentSong = firstSong;
+        startMenuBgm(firstSong, 0.48);
+      }
+    } else {
+      gameState = 'freeplay';
+      renderSongGrid();
+      const sel = isSongUnlocked(SONGS[selectedSongIdx]) ? SONGS[selectedSongIdx] : SONGS[0];
+      currentSong = sel;
+      startMenuBgm(sel, 0.52);
+    }
     updateOverlayVisibility();
   });
   document.getElementById('menuBtn').addEventListener('click', () => {
     clearAllInputs();
-    gameState = 'menu';
-    renderSongGrid();
+    if (storyMode) {
+      storyMode = false;
+      gameState = 'story';
+      renderStoryWeekGrid();
+      const week = STORY_WEEKS[selectedWeekIdx];
+      const firstSong = week ? SONGS.find((x) => x.id === week.stages[0].songId) : SONGS[0];
+      if (firstSong) {
+        currentSong = firstSong;
+        startMenuBgm(firstSong, 0.48);
+      }
+    } else {
+      gameState = 'freeplay';
+      renderSongGrid();
+      const sel = isSongUnlocked(SONGS[selectedSongIdx]) ? SONGS[selectedSongIdx] : SONGS[0];
+      currentSong = sel;
+      startMenuBgm(sel, 0.52);
+    }
     updateOverlayVisibility();
   });
   document.getElementById('muteBtn').addEventListener('click', (e) => {
     muted = !muted;
     if (masterGain) masterGain.gain.value = muted ? 0 : 0.65;
     e.currentTarget.textContent = muted ? '🔇 OFF' : '🔊 ON';
+    if (muted) {
+      stopMenuBgm();
+    } else if (isMenuBgmState() && !menuBgmUserPaused) {
+      startMenuBgm(menuBgmSong || SONGS[0], menuBgmVolume);
+    } else {
+      updateBgmPill();
+    }
   });
   document.getElementById('laneModeBtn').addEventListener('click', () => {
     laneMode = laneMode === 'single' ? 'double' : 'single';
@@ -2330,11 +4416,20 @@
   });
   document.getElementById('openLabBtn').addEventListener('click', () => {
     ensureAudio();
+    labReturnState = 'menu';
     gameState = 'lab';
     updateOverlayVisibility();
   });
   document.getElementById('closeLabBtn').addEventListener('click', () => {
-    gameState = 'menu';
+    gameState = labReturnState;
+    if (gameState === 'menu') {
+      currentSong = SONGS[0];
+      startMenuBgm(SONGS[0], 0.54);
+    } else if (gameState === 'freeplay') {
+      const sel = isSongUnlocked(SONGS[selectedSongIdx]) ? SONGS[selectedSongIdx] : SONGS[0];
+      currentSong = sel;
+      startMenuBgm(sel, 0.52);
+    }
     updateOverlayVisibility();
   });
   document.getElementById('startLabBtn').addEventListener('click', () => {
@@ -2740,7 +4835,9 @@
     ctx.textAlign = 'right';
     const rightTxt = practiceMode
       ? `ACC: ${calcAccuracy().toFixed(1)}%  [練習 ${practiceSpeed}x]`
-      : `ACC: ${calcAccuracy().toFixed(1)}%`;
+      : (storyMode && storyAssist
+        ? `ACC: ${calcAccuracy().toFixed(1)}%  [応援ON]`
+        : `ACC: ${calcAccuracy().toFixed(1)}%`);
     ctx.strokeText(rightTxt, x + barW, textY);
     ctx.fillText(rightTxt, x + barW, textY);
   }
@@ -3042,16 +5139,43 @@
       oppReceptorFlash[d] = Math.max(0, oppReceptorFlash[d] - dt * 5);
     }
 
-    if (gameState === 'menu') {
-      const bpm = SONGS[selectedSongIdx].bpm;
-      const b = Math.floor((now / 1000) / (60 / bpm));
-      if (b !== lastBeatIndex) {
-        lastBeatIndex = b;
-        beatPulse = 0.85;
+    if (isMenuBgmState()) {
+      if (menuBgmPlaying && audioCtx && audioCtx.state === 'running') {
+        scheduleMenuBgm();
+        const bDur = 60 / ((menuBgmSong && menuBgmSong.bpm) || 118);
+        const mb = Math.floor((audioCtx.currentTime - menuBgmStartTime) / bDur);
+        if (mb > menuBgmLastBeat) {
+          menuBgmLastBeat = mb;
+          beatPulse = gameState === 'cutscene' ? 0.45 : 0.9;
+        }
+      } else {
+        const bpm = (currentSong && currentSong.bpm) ? currentSong.bpm : SONGS[0].bpm;
+        const b = Math.floor((now / 1000) / (60 / bpm));
+        if (b !== lastBeatIndex) {
+          lastBeatIndex = b;
+          beatPulse = gameState === 'cutscene' ? 0.45 : 0.85;
+        }
       }
-      if (isSongUnlocked(SONGS[selectedSongIdx])) {
-        currentSong = SONGS[selectedSongIdx];
+    }
+
+    if (gameState === 'cutscene' && !cutsceneTypingDone && cutsceneLines[cutsceneLineIdx]) {
+      const line = cutsceneLines[cutsceneLineIdx];
+      cutsceneTypeTimer += dt;
+      const charInterval = 0.032;
+      while (cutsceneTypeTimer >= charInterval && !cutsceneTypingDone) {
+        cutsceneTypeTimer -= charInterval;
+        cutsceneCharIdx++;
+        if (cutsceneCharIdx >= line.text.length) {
+          cutsceneCharIdx = line.text.length;
+          cutsceneTypingDone = true;
+        } else if (cutsceneCharIdx % 3 === 0) {
+          const sp = STORY_SPEAKERS[line.who] || STORY_SPEAKERS.SYSTEM;
+          const ch = line.text[cutsceneCharIdx - 1];
+          if (ch && ch.trim()) playVoiceBlip(sp.voice || 380);
+        }
       }
+      const textEl = document.getElementById('dialogueText');
+      if (textEl) textEl.textContent = line.text.slice(0, cutsceneCharIdx);
     }
 
     if (gameState === 'countdown' && audioCtx) {
@@ -3081,7 +5205,7 @@
 
           // ★ 相手のゲージ押し（下限0.06でギリギリ即死回避）
           if (currentSong.hasGaugePush && !practiceMode) {
-            health = Math.max(0.06, health - 0.024);
+            health = Math.max(0.06, health - (storyMode && storyAssist ? 0.013 : 0.024));
             gaugePushFlash = 0.65;
           }
         }
@@ -3101,7 +5225,7 @@
             n.missed = true;
             combo = 0;
             counts.miss++;
-            health = Math.max(0, health - 0.065 * (currentSong.healthPenaltyMul || 1));
+            health = Math.max(0, health - 0.065 * (currentSong.healthPenaltyMul || 1) * (storyMode && storyAssist ? 0.55 : 1));
             bfPose = { dir: n.dir, timer: 0.3, miss: true };
             showJudgment('MISS', '#ff385c');
             playSfx('miss');
@@ -3123,7 +5247,7 @@
               health = Math.min(1, health + 0.06);
               showJudgment(sw.isDouble ? 'DOUBLE DODGE!!' : 'DODGED!!', '#00f0ff');
             } else {
-              if (!practiceMode) health = Math.max(0, health - 0.28);
+              if (!practiceMode) health = Math.max(0, health - (storyMode && storyAssist ? 0.15 : 0.28));
               combo = 0;
               counts.miss++;
               bfPose = { dir: 1, timer: 0.45, miss: true };
@@ -3166,11 +5290,16 @@
 
   // ==================== INIT ====================
   window.addEventListener('load', () => {
+    currentSong = SONGS[0];
+    menuBgmSong = SONGS[0];
     updateLaneModeBtn();
     updateQualityBtn();
     resize();
     renderSongGrid();
+    renderStoryWeekGrid();
     updateOverlayVisibility();
+    // ★ 起動直後から最初のEASY曲『BLOX STREET』のBGMを自動再生（制限時は最初のタップで即再生）
+    startMenuBgm(SONGS[0], 0.54);
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
   });
